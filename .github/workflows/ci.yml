@@ -42,4 +42,12 @@ jobs:
         if: matrix.sensors == 'hardware'
         run: cp production/local_config.example.h src/agridry/local_config.h
       - name: Compile firmware (never flash hardware)
-        run: pio run -e ${{ matrix.board }}
+        run: |
+          if pio run -e ${{ matrix.board }} > firmware-build.log 2>&1; then
+            cat firmware-build.log
+          else
+            cat firmware-build.log
+            # Surface compiler output in the check annotations as well as the full job log.
+            python -c 'from pathlib import Path; log = "\n".join(Path("firmware-build.log").read_text(errors="replace").splitlines()[-80:]); log = log.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"); print("::error title=Firmware compilation failed::" + log)'
+            exit 1
+          fi
