@@ -136,7 +136,13 @@ void networkBegin() {
     stationRequested = std::strlen(AGRIDRY_WIFI_SSID) > 0;
     if (stationRequested) WiFi.begin(AGRIDRY_WIFI_SSID, AGRIDRY_WIFI_PASSWORD); else startAccessPoint();
     networkStarted = millis();
-    const char* headers[] = {"X-AgriDry-Token", "Origin", "Host", "Content-Type"}; server.collectHeaders(headers, 4);
+#if defined(ARDUINO_ARCH_ESP8266)
+    // ESP8266 also has a variadic overload: array + int selects the wrong one.
+    server.collectHeaders("X-AgriDry-Token", "Origin", "Host", "Content-Type");
+#else
+    const char* headers[] = {"X-AgriDry-Token", "Origin", "Host", "Content-Type"};
+    server.collectHeaders(headers, static_cast<std::size_t>(4));
+#endif
     server.on("/", HTTP_GET, []() { commonHeaders(); server.send_P(200, "text/html", dashboardHtml); });
     server.on("/api/status", HTTP_GET, statusRoute); server.on("/api/history", HTTP_GET, historyRoute);
     server.on("/api/log.csv", HTTP_GET, csvRoute); server.on("/api/action", HTTP_ANY, actionRoute); server.on("/api/time", HTTP_ANY, clockRoute);

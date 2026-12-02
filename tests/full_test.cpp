@@ -126,6 +126,35 @@ void rollover_and_paused_elapsed() {
     CHECK(s.pause(startAt+1000U)); fresh(s,startAt+5000U); CHECK(s.activeSeconds()==1); CHECK(s.resume(startAt+5000U));
     fresh(s,startAt+6000U); CHECK(s.activeSeconds()==2);
 }
+void regression_eta_fits_multiple_points_and_resets_on_pause() {
+    Session s; start(s); CHECK(!s.etaMeasured()); CHECK(std::isfinite(s.etaSeconds()));
+    for(unsigned i=1;i<=6;++i) fresh(s,i*30000,1000-static_cast<float>(i)*5);
+    CHECK(s.etaMeasured()&&s.etaWindowReady());
+    const float expected=(970-s.targetWeightG())*6; // -5 g/30s => 600 g/hour.
+    CHECK(std::fabs(s.etaSeconds()-expected)<1);
+    CHECK(s.pause(180000)); CHECK(!s.etaMeasured()); CHECK(std::isnan(s.etaSeconds()));
+    fresh(s,3600000,970); CHECK(s.resume(3600000)); CHECK(!s.etaMeasured());
+    fresh(s,3630000,965); CHECK(!s.etaWindowReady());
+}
+void regression_plateau_gain_noise_and_ring_window() {
+    Session plateau; start(plateau);
+    for(unsigned i=1;i<=40;++i) fresh(plateau,i*30000,1000+(i%2?1:-1));
+    CHECK(plateau.etaWindowReady()); CHECK(!plateau.etaMeasured()); CHECK(std::isnan(plateau.etaSeconds()));
+    Session s; start(s);
+    for(unsigned i=1;i<=40;++i) fresh(s,i*30000,1000-static_cast<float>(i)*2);
+    CHECK(s.etaMeasured()); CHECK(std::fabs(s.etaSeconds()-(920-s.targetWeightG())*15)<2);
+    for(unsigned i=41;i<=80;++i) fresh(s,i*30000,920);
+    CHECK(!s.etaMeasured()); CHECK(std::isnan(s.etaSeconds())); // Do not reuse a stale positive rate.
+}
+void regression_handles_millis_rollover_and_rejects_unstable_points() {
+    Session s; const std::uint32_t begin=0xffff0000UL; start(s,begin);
+    for(unsigned i=1;i<=8;++i) {
+        auto r=reading(begin+i*30000U,1000-static_cast<float>(i)*5); r.stable=false; s.update(r,begin+i*30000U);
+    }
+    CHECK(!s.etaMeasured());
+    for(unsigned i=9;i<=15;++i) fresh(s,begin+i*30000U,1000-static_cast<float>(i)*5);
+    CHECK(s.etaMeasured()); CHECK(s.phase()==Phase::Drying);
+}
 void power_restore_never_heats_or_fabricates_samples() {
     Session before; start(before); fresh(before,1000,900); auto saved=before.saved();
     Session after; CHECK(after.restore(saved,0)); CHECK(after.phase()==Phase::Paused);
@@ -184,15 +213,45 @@ void crc_calibration_roundtrip_and_corruption() {
     CHECK(decodeCalibration(bytes,sizeof(bytes),f,offset,calibrated,tared)); CHECK(f==-100 && offset==1234 && calibrated && tared);
     bytes[5]^=0x80; CHECK(!decodeCalibration(bytes,sizeof(bytes),f,offset,calibrated,tared));
 }
-void journal_roundtrip_ring_and_session_restore() {
+void journal_roundtrip_compaction_and_session_restore() {
     Memory m; Journal journal; CHECK(!journal.begin(m.io())); CHECK(journal.persistent());
     Session s; start(s);
     for(unsigned i=0;i<140;++i) CHECK(journal.append(record(i),s.saved()));
-    CHECK(journal.count()==128); LogRecord oldest; CHECK(journal.get(0,oldest)); CHECK(oldest.activeSeconds==12);
-    Journal restored; CHECK(restored.begin(m.io())); CHECK(restored.count()==128); CHECK(!restored.damagedRecords());
-    CHECK(restored.get(127,oldest)); CHECK(oldest.activeSeconds==139); CHECK(std::fabs(oldest.insideC-40.25f)<.01f);
+    CHECK(journal.count()<=Journal::capacity); CHECK(journal.compactions()==3); CHECK(journal.intervalSeconds()==2400);
+    LogRecord row; CHECK(journal.get(0,row)); CHECK(row.activeSeconds==0); // The beginning is never overwritten.
+    Journal restored; CHECK(restored.begin(m.io())); CHECK(restored.count()==journal.count()); CHECK(!restored.damagedRecords());
+    CHECK(restored.compactions()==3); CHECK(restored.intervalSeconds()==2400);
+    CHECK(restored.get(restored.count()-1,row)); CHECK(row.activeSeconds==139); CHECK(std::fabs(row.insideC-40.25f)<.01f);
     Session recovered; CHECK(recovered.restore(restored.session(),0)); CHECK(recovered.phase()==Phase::Paused);
 }
+void journal_power_cuts_at_every_compaction_byte_preserve_a_committed_bank() {
+    Memory baseline; Journal journal; journal.begin(baseline.io()); Session s; start(s);
+    for(unsigned i=0;i<Journal::capacity;++i) CHECK(journal.append(record(i),s.saved()));
+    // 33 retained records + header, then append + header = 1208 bytes written.
+    const unsigned writes=(Journal::capacity/2+1)*Journal::recordSize+2*Journal::headerSize+Journal::recordSize;
+    for(unsigned cut=0;cut<=writes;++cut) {
+        Memory m=baseline; Journal live; CHECK(live.begin(m.io())); m.remaining=static_cast<int>(cut);
+        live.append(record(64),s.saved()); m.remaining=-1;
+        Journal reboot; CHECK(reboot.begin(m.io())); CHECK(!reboot.damagedRecords());
+        LogRecord row; CHECK(reboot.get(0,row)); CHECK(row.activeSeconds==0);
+        CHECK(reboot.get(reboot.count()-1,row)); CHECK(row.activeSeconds==63||row.activeSeconds==64);
+        for(unsigned i=0;i<reboot.count();++i) CHECK(reboot.get(i,row));
+    }
+}
+void journal_clear_and_damaged_compaction_stay_explicit() {
+    Memory baseline; Journal journal; journal.begin(baseline.io()); Session s; start(s);
+    CHECK(journal.append(record(),s.saved()));
+    for(unsigned cut=0;cut<=Journal::headerSize;++cut) {
+        Memory m=baseline; Journal live; CHECK(live.begin(m.io())); m.remaining=static_cast<int>(cut);
+        live.clear(SavedSession()); m.remaining=-1; Journal reboot; CHECK(reboot.begin(m.io()));
+        CHECK(reboot.count()<=1); CHECK(!reboot.damagedRecords());
+    }
+    CHECK(journal.clear(SavedSession())); CHECK(journal.count()==0); CHECK(journal.compactions()==0);
+    for(unsigned i=0;i<140;++i) CHECK(journal.append(record(i),s.saved()));
+    CHECK(journal.clear(SavedSession())); Journal reboot; CHECK(reboot.begin(baseline.io())); CHECK(reboot.count()==0);
+    CHECK(reboot.intervalSeconds()==Journal::baseIntervalSeconds);
+}
+
 void journal_torn_header_falls_back_without_auto_resuming() {
     Memory m; Journal journal; journal.begin(m.io()); Session s; start(s);
     CHECK(journal.append(record(1),s.saved())); m.remaining=Journal::recordSize+12;
@@ -228,10 +287,12 @@ int main() {
       TEST(pause_and_above_target_break_confirmation),TEST(continue_finish_and_new_batch),TEST(mass_loss_assumptions_are_not_clamped_to_false_moisture),
       TEST(invalid_stale_overload_and_io_faults),TEST(redundant_hot_reading_trips_and_reset_is_safe),TEST(first_fault_latched_and_missing_airflow_inhibits_heat),
       TEST(no_temperature_rise_requires_actual_heater_permission),TEST(run_timeout_is_not_target_reached),TEST(rollover_and_paused_elapsed),
-      TEST(power_restore_never_heats_or_fabricates_samples),TEST(numeric_parser_rejects_nan_infinity_and_garbage),
+      TEST(regression_eta_fits_multiple_points_and_resets_on_pause),TEST(regression_plateau_gain_noise_and_ring_window),
+      TEST(regression_handles_millis_rollover_and_rejects_unstable_points),TEST(power_restore_never_heats_or_fabricates_samples),TEST(numeric_parser_rejects_nan_infinity_and_garbage),
       TEST(scale_tare_calibrate_negative_factor_and_stability),TEST(scale_rejects_unstable_saturated_and_invalid_calibration),
       TEST(scale_commands_cannot_change_an_active_batch),TEST(crc_calibration_roundtrip_and_corruption),
-      TEST(journal_roundtrip_ring_and_session_restore),TEST(journal_torn_header_falls_back_without_auto_resuming),
+      TEST(journal_roundtrip_compaction_and_session_restore),
+      TEST(journal_power_cuts_at_every_compaction_byte_preserve_a_committed_bank),TEST(journal_clear_and_damaged_compaction_stay_explicit),TEST(journal_torn_header_falls_back_without_auto_resuming),
       TEST(journal_corruption_is_reported_not_silently_trusted),TEST(journal_ram_fallback_still_logs),TEST(full_status_and_csv_are_bounded_and_honest)};
     unsigned count=0;
     for(const auto& test:tests) { try { test.run(); std::printf("PASS %s\n",test.name); ++count; } catch(const std::exception& e) { std::fprintf(stderr,"FAIL %s: %s\n",test.name,e.what()); return 1; } }

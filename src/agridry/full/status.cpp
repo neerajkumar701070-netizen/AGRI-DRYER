@@ -34,18 +34,18 @@ bool formatStatus(char* out, std::size_t size, const Session& s, const StatusCon
         "\"state\":\"%s\",\"fault\":\"%s\",\"pause_reason\":\"%s\",\"uptime_ms\":%lu,\"active_seconds\":%lu,\"utc\":%s,\"alarm\":%s,"
         "\"environment\":{\"inside_c\":%s,\"inside_rh_pct\":%s,\"outside_c\":%s,\"outside_rh_pct\":%s,\"maximum_observed_c\":%s,\"fresh\":%s,\"primary_ok\":%s,\"backup_ok\":%s},"
         "\"scale\":{\"grams\":%s,\"connected\":%s,\"calibrated\":%s,\"stable\":%s,\"overload\":%s},"
-        "\"batch\":{\"initial_moisture_pct\":%s,\"final_moisture_pct\":%s,\"setpoint_c\":%s,\"start_weight_g\":%s,\"target_weight_g\":%s,\"dry_matter_g\":%s,\"estimated_moisture_pct\":%s,\"progress_pct\":%s,\"eta_seconds\":%s,\"eta_measured\":%s,\"confirming_target\":%s,\"estimate_only\":true},"
+        "\"batch\":{\"initial_moisture_pct\":%s,\"final_moisture_pct\":%s,\"setpoint_c\":%s,\"start_weight_g\":%s,\"target_weight_g\":%s,\"dry_matter_g\":%s,\"estimated_moisture_pct\":%s,\"progress_pct\":%s,\"eta_seconds\":%s,\"eta_measured\":%s,\"eta_source\":\"%s\",\"confirming_target\":%s,\"estimate_only\":true},"
         "\"actuators\":{\"outputs_enabled\":%s,\"heater_permitted\":%s,\"heater_requested_pct\":%s,\"heater_applied_pct\":%s,\"fan1_requested\":%s,\"fan1_applied\":%s,\"fan2\":\"external_unmonitored\",\"airflow_proven\":%s},"
         "\"safety\":{\"door_closed\":%s,\"io_healthy\":%s,\"ready\":%s},"
-        "\"storage\":{\"mode\":\"%s\",\"records\":%u,\"capacity\":128,\"damaged_records\":%s},\"network\":{\"mode\":\"%s\"}}",
+        "\"storage\":{\"mode\":\"%s\",\"records\":%u,\"capacity\":%u,\"compactions\":%u,\"interval_seconds\":%lu,\"damaged_records\":%s},\"network\":{\"mode\":\"%s\"}}",
         profiles[static_cast<unsigned>(c.profile)], phaseName(s.phase()), problemName(s.problem()), s.pauseReason(),
         static_cast<unsigned long>(c.uptimeMs), static_cast<unsigned long>(s.activeSeconds()), utc, b(c.alarm),
         n[0], n[1], n[2], n[3], n[16], b(s.environmentReady(c.uptimeMs)), b(c.primarySensorOk), b(c.backupSensorOk),
         n[4], b(r.scaleConnected && static_cast<std::uint32_t>(c.uptimeMs - r.weightAtMs) <= 2000), b(r.calibrated), b(r.stable && s.scaleReady(c.uptimeMs)), b(r.overload),
-        n[11], n[12], n[13], n[5], n[6], n[7], n[8], n[9], n[10], b(s.etaMeasured()), b(s.targetConfirming()),
+        n[11], n[12], n[13], n[5], n[6], n[7], n[8], n[9], n[10], b(s.etaMeasured()), s.etaMeasured() ? "regression" : (s.etaWindowReady() ? "insufficient_loss" : "initial_assumption"), b(s.targetConfirming()),
         b(c.outputsEnabled), b(c.heaterPermitted), n[14], n[15], b(d.fan), b(c.fanApplied), b(r.airflowProven),
         b(r.doorClosed), b(r.ioHealthy && static_cast<std::uint32_t>(c.uptimeMs - r.ioAtMs) <= 500), b(s.ready(c.uptimeMs)),
-        c.storagePersistent ? "eeprom" : "ram", c.records, b(c.storageDamaged), networks[static_cast<unsigned>(c.network)]);
+        c.storagePersistent ? "eeprom" : "ram", c.records, Journal::capacity, c.compactions, static_cast<unsigned long>(c.logIntervalSeconds), b(c.storageDamaged), networks[static_cast<unsigned>(c.network)]);
     return complete(out, size, length);
 }
 bool formatLogJson(char* out, std::size_t size, const LogRecord& r) {

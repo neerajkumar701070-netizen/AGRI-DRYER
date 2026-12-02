@@ -75,7 +75,7 @@
     text('outsideLabel', `Outside ${fmt(e.outside_c)} °C · ${fmt(e.outside_rh_pct, 0)} % RH`);
     text('setpointLabel', `Setpoint ${fmt(b.setpoint_c, 0)} °C`); text('moisture', fmt(b.estimated_moisture_pct)); text('moistureGoal', `Target ${fmt(b.final_moisture_pct)} %`);
     text('activeTime', duration(next.active_seconds)); text('eta', duration(b.eta_seconds));
-    text('etaSource', next.state === 'drying' ? (b.eta_measured ? 'Recent measured mass-loss rate; forecast only.' : 'Initial 1.5% mass/hour assumption; forecast only.') : 'Forecast available while actively drying.');
+    text('etaSource', next.state === 'drying' ? (b.eta_measured ? 'Rolling mass-loss regression; forecast only.' : (b.eta_source === 'insufficient_loss' ? 'Not enough recent mass loss for a useful forecast.' : 'Initial 1.5% mass/hour assumption; forecast only.')) : 'Forecast available while actively drying.');
     text('heaterApplied', fmt(a.heater_applied_pct, 0)); text('heaterRequest', `Requested ${fmt(a.heater_requested_pct, 0)} %`);
     text('heatPermission', a.heater_permitted ? 'Permitted' : 'Disabled'); $('heaterBar').style.width = `${Math.max(0, Math.min(100, a.heater_applied_pct || 0))}%`;
     text('triangleIM', `${fmt(b.initial_moisture_pct)}%`); text('triangleStart', `${fmt(b.start_weight_g, 0)} g`); text('triangleTarget', `${fmt(b.target_weight_g)} g`); text('triangleDryMatter', `${fmt(b.dry_matter_g, 0)} g`);
@@ -84,8 +84,8 @@
     text('doorStatus', next.safety.io_healthy ? (next.safety.door_closed ? '● Closed' : '○ Open · heat inhibited') : 'I/O unavailable');
     text('fanStatus', a.outputs_enabled ? (a.fan1_applied ? 'ON command' : 'OFF command') : (a.fan1_requested ? 'Requested · disarmed' : 'Disarmed'));
     text('airflowStatus', a.airflow_proven ? 'Switch asserted*' : 'Not proven');
-    text('storageStatus', `${next.storage.records}/128 · ${next.storage.mode === 'eeprom' ? 'EEPROM' : 'RAM only'}${next.storage.damaged_records ? ' · damaged entries' : ''}`);
-    text('historyLabel', `${next.storage.records}/128 rolling log entries · ${next.storage.mode === 'eeprom' ? 'persistent' : 'volatile'}`);
+    text('storageStatus', `${next.storage.records}/${next.storage.capacity} · ${next.storage.mode === 'eeprom' ? 'EEPROM' : 'RAM only'}${next.storage.damaged_records ? ' · damaged entries' : ''}`);
+    text('historyLabel', `${next.storage.records}/${next.storage.capacity} entries · ${next.storage.interval_seconds / 60} min sampling · ${next.storage.mode === 'eeprom' ? 'persistent' : 'volatile'}`);
     text('calibrationBadge', w.calibrated ? 'Scale calibrated' : 'Calibration required');
     text('clock', finite(next.utc) ? `${new Date(next.utc * 1000).toLocaleString(undefined, {month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'UTC'})} UTC` : 'UTC unavailable · uptime only');
     $('faultBanner').hidden = next.state !== 'fault'; text('faultTitle', `Safety fault · ${next.fault.replaceAll('_', ' ')}`);
@@ -112,7 +112,7 @@
   }
   async function loadHistory() {
     if (historyBusy || document.hidden) return; historyBusy = true;
-    try { const result = await request('/api/history'); if (Array.isArray(result.records)) { history = result.records.slice(-128); drawChart(); } } catch (_) { /* Connection status is handled by poll(). */ }
+    try { const result = await request('/api/history'); if (Array.isArray(result.records)) { history = result.records.slice(-64); drawChart(); } } catch (_) { /* Connection status is handled by poll(). */ }
     finally { historyBusy = false; }
   }
   async function action(name, args = []) {

@@ -29,15 +29,20 @@ void Application::begin() {
 }
 StatusContext Application::context() const {
     StatusContext c; c.uptimeMs = millis(); c.utc = clockUtc(); c.records = journal.count();
+    c.compactions = journal.compactions(); c.logIntervalSeconds = journal.intervalSeconds();
     c.storagePersistent = journal.persistent(); c.storageDamaged = journal.damagedRecords(); c.alarm = alarm_;
     hardwareContext(c); networkContext(c); return c;
 }
 void Application::silence() { alarm_ = false; }
 void Application::record() {
+    // EEPROM page writes / compaction may block. Remove heat before touching storage;
+    // the next safety pass checks OLD timestamps before applying any new heat demand.
+    const float loggedHeat = context().heaterAppliedPct;
+    Demand safe = session.demand(); safe.heaterPct = 0; hardwareApply(safe, alarm_, millis());
     if (!session.hasBatch()) { journal.checkpoint(session.saved()); return; }
     LogRecord r; r.utc = clockUtc(); r.activeSeconds = session.activeSeconds(); r.phase = session.phase();
     r.weightG = reading.weightG; r.insideC = reading.insideC; r.outsideC = reading.outsideC; r.insideRh = reading.insideRh;
-    r.valid = session.environmentReady(millis()) && session.scaleReady(millis()); r.heaterPct = context().heaterAppliedPct;
+    r.valid = session.environmentReady(millis()) && session.scaleReady(millis()); r.heaterPct = loggedHeat;
     journal.append(r, session.saved()); lastLogMs_ = millis();
 }
 void Application::persistTransition(Phase previous) {
@@ -59,6 +64,7 @@ CommandResult Application::dispatch(const Command& command) {
     // Apply the new safe demand BEFORE flash/EEPROM operations or responses.
     hardwareApply(session.demand(), alarm_, millis());
     if (result.accepted) {
+        Demand safe = session.demand(); safe.heaterPct = 0; hardwareApply(safe, alarm_, millis());
         if (result.calibrationChanged && !saveCalibration(scale)) result.message = "Scale updated in RAM, but calibration flash save failed. Do not rely on it after reboot.";
         if (result.newBatch) { journal.clear(session.saved()); lastPhase_ = session.phase(); alarm_ = false; }
         else if (session.phase() != previous) persistTransition(previous);
@@ -167,7 +173,7 @@ void Application::tick() {
     now = millis(); session.update(reading, now); hardwareApply(session.demand(), alarm_, now);
     persistTransition(lastPhase_);
     clockPoll(now, networkConnected());
-    if (session.phase() == Phase::Drying && static_cast<std::uint32_t>(now - lastLogMs_) >= settings::logIntervalMs) record();
+    if (session.phase() == Phase::Drying && static_cast<std::uint32_t>(now - lastLogMs_) >= journal.intervalSeconds() * 1000UL) record();
     if (alarm_ && static_cast<std::uint32_t>(now - alarmSinceMs_) >= 600000) silence();
     char prompt[45] = {};
     if (entry_ != Entry::None) {

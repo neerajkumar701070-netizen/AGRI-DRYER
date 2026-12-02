@@ -27,7 +27,8 @@ struct LogRecord {
 
 class Journal {
 public:
-    static const unsigned int capacity = 128;
+    static const unsigned int capacity = 64;
+    static const unsigned int baseIntervalSeconds = 300;
     static const unsigned int headerSize = 128;
     static const unsigned int recordSize = 28;
     static const unsigned int storageSize = 4096;
@@ -39,16 +40,20 @@ public:
     bool recovered() const { return recovered_; }
     bool damagedRecords() const { return damaged_; }
     unsigned int count() const { return count_; }
+    unsigned int compactions() const { return compactions_; }
+    std::uint32_t intervalSeconds() const { return baseIntervalSeconds << compactions_; }
     bool get(unsigned int oldestIndex, LogRecord& record) const;
     const SavedSession& session() const { return saved_; }
 private:
     bool writeHeader();
+    bool writeRecord(unsigned index, const LogRecord& record);
+    void compact();
     StorageIO io_;
     LogRecord records_[capacity];
     bool present_[capacity] = {};
     SavedSession saved_;
     std::uint32_t generation_ = 0, lastSequence_ = 0;
-    unsigned int count_ = 0, head_ = 0, slot_ = 0;
+    unsigned int count_ = 0, slot_ = 0, bank_ = 0, compactions_ = 0;
     bool persistent_ = false, recovered_ = false, damaged_ = false;
 };
 

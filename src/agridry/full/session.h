@@ -92,6 +92,7 @@ public:
     float progressPct() const;
     float etaSeconds() const;
     bool etaMeasured() const { return rateGph_ >= 0.5f; }
+    bool etaWindowReady() const { return rateWindowReady_; }
     std::uint32_t activeSeconds() const { return activeMs_ / 1000; }
     bool environmentReady(std::uint32_t nowMs) const;
     bool scaleReady(std::uint32_t nowMs) const;
@@ -106,6 +107,7 @@ private:
     void regulate(std::uint32_t nowMs, float dtSeconds);
     void resetRegulation();
     void accountTime(std::uint32_t nowMs);
+    void updateMassRegression();
 
     Limits limits_;
     Recipe recipe_;
@@ -118,14 +120,16 @@ private:
     float startWeightG_ = 0;
     float integral_ = 0;
     float rateGph_ = 0;
-    float rateWeightG_ = 0;
+    struct MassPoint { std::uint32_t activeMs = 0; float grams = 0; };
+    MassPoint massPoints_[32];
+    unsigned massPointCount_ = 0, nextMassPoint_ = 0;
     float noRiseReferenceC_ = 0;
     std::uint32_t activeMs_ = 0;
     std::uint32_t lastUpdateMs_ = 0;
     std::uint32_t targetSinceMs_ = 0;
     std::uint32_t nextFanMs_ = 0;
     std::uint32_t noRiseSinceMs_ = 0;
-    std::uint32_t rateSinceMs_ = 0;
+    std::uint32_t lastMassPointMs_ = 0;
     std::uint32_t random_ = 0x4a719e32UL;
     bool hasClock_ = false;
     bool awaitingRestoredSamples_ = false;
@@ -135,7 +139,7 @@ private:
     bool humidityVent_ = false;
     bool thermalVent_ = false;
     bool noRiseTiming_ = false;
-    bool rateTiming_ = false;
+    bool rateWindowReady_ = false;
 };
 
 bool validRecipe(const Recipe& recipe, const Limits& limits = Limits());

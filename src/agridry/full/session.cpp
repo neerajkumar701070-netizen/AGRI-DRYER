@@ -69,7 +69,8 @@ void Session::resetRegulation() {
     fanTimerSet_ = false;
     humidityVent_ = false;
     thermalVent_ = false;
-    rateTiming_ = false;
+    massPointCount_ = nextMassPoint_ = 0;
+    rateGph_ = 0; rateWindowReady_ = false;
 }
 
 void Session::fail(Problem reason) {
@@ -172,13 +173,43 @@ void Session::regulate(std::uint32_t now, float dt) {
         }
     } else noRiseTiming_ = false;
 
-    if (!rateTiming_) { rateSinceMs_ = activeMs_; rateWeightG_ = reading_.weightG; rateTiming_ = true; }
-    const std::uint32_t span = activeMs_ - rateSinceMs_;
-    if (span >= 60000) {
-        const float rate = (rateWeightG_ - reading_.weightG) * 3600000.0f / static_cast<float>(span);
-        rateGph_ = rate >= 0.5f ? rate : 0;
-        rateSinceMs_ = activeMs_; rateWeightG_ = reading_.weightG;
+    updateMassRegression();
+}
+
+void Session::updateMassRegression() {
+    // Fixed-memory OLS over up to 32 stable readings at 30-second intervals.
+    // Use active (not wall-clock) time; reset the window on any pause/continue/restore.
+    if (!reading_.stable || (massPointCount_ && activeMs_ - lastMassPointMs_ < 30000)) return;
+    MassPoint& point = massPoints_[nextMassPoint_]; point.activeMs = activeMs_; point.grams = reading_.weightG;
+    nextMassPoint_ = (nextMassPoint_ + 1) % 32;
+    if (massPointCount_ < 32) ++massPointCount_;
+    lastMassPointMs_ = activeMs_;
+    rateGph_ = 0; rateWindowReady_ = false;
+    if (massPointCount_ < 5) return;
+    const unsigned oldest = (nextMassPoint_ + 32 - massPointCount_) % 32;
+    const std::uint32_t origin = massPoints_[oldest].activeMs;
+    if (activeMs_ - origin < 120000) return;
+    rateWindowReady_ = true;
+    // Center sums for stability at long runtimes and large loads. Seconds are relative
+    // to the oldest sample, so millis rollover and long pauses never distort the fit.
+    double meanX = 0, meanY = 0;
+    for (unsigned i = 0; i < massPointCount_; ++i) {
+        const MassPoint& p = massPoints_[(oldest + i) % 32];
+        meanX += static_cast<double>(p.activeMs - origin) / 1000; meanY += p.grams;
     }
+    meanX /= massPointCount_; meanY /= massPointCount_;
+    double xx = 0, xy = 0;
+    for (unsigned i = 0; i < massPointCount_; ++i) {
+        const MassPoint& p = massPoints_[(oldest + i) % 32];
+        const double dx = static_cast<double>(p.activeMs - origin) / 1000 - meanX;
+        xx += dx * dx; xy += dx * (p.grams - meanY);
+    }
+    if (xx <= 0) return;
+    const double slope = xy / xx; // grams/second; drying requires a negative slope.
+    const double fittedLoss = -slope * static_cast<double>(activeMs_ - origin) / 1000;
+    if (std::isfinite(slope) && slope <= -.5 / 3600 && fittedLoss >= limits_.stableBandG)
+        rateGph_ = static_cast<float>(-slope * 3600);
+
 }
 
 bool Session::configure(const Recipe& recipe) {
@@ -281,7 +312,7 @@ float Session::progressPct() const {
            clamp((startWeightG_ - reading_.weightG) / (startWeightG_ - targetWeightG()) * 100, 0, 100) : 0;
 }
 float Session::etaSeconds() const {
-    if (phase_ != Phase::Drying || !scaleReady(lastUpdateMs_)) return unavailable();
+    if (phase_ != Phase::Drying || !scaleReady(lastUpdateMs_) || (rateWindowReady_ && !etaMeasured())) return unavailable();
     const float rate = etaMeasured() ? rateGph_ : startWeightG_ * 0.015f;
     return clamp((reading_.weightG - targetWeightG()) / rate * 3600, 0, 999 * 3600);
 }

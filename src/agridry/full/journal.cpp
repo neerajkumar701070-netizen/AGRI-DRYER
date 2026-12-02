@@ -17,9 +17,9 @@ float temperature(std::uint16_t value) { const auto v = static_cast<std::int16_t
 std::uint8_t percent(float v) { return std::isfinite(v) && v >= 0 && v <= 100 ? static_cast<std::uint8_t>(std::lround(v)) : 255; }
 float percent(std::uint8_t v) { return v <= 100 ? static_cast<float>(v) : std::numeric_limits<float>::quiet_NaN(); }
 bool headerValid(const std::uint8_t* b) {
-    return get32(b) == 0x32444741UL && get16(b + 4) == 2 && get16(b + 6) == Journal::recordSize &&
+    return get32(b) == 0x33444741UL && get16(b + 4) == 3 && get16(b + 6) == Journal::recordSize &&
            get32(b + 124) == crc32(b, 124) && get16(b + 16) <= Journal::capacity &&
-           get16(b + 18) < Journal::capacity && b[20] <= static_cast<unsigned>(Phase::Fault);
+           b[18] <= 1 && b[19] <= 12 && b[20] <= static_cast<unsigned>(Phase::Fault);
 }
 void encodeRecord(std::uint8_t* b, const LogRecord& r) {
     put32(b, r.sequence); put32(b + 4, r.utc); put32(b + 8, r.activeSeconds); putFloat(b + 12, r.weightG);
@@ -28,8 +28,8 @@ void encodeRecord(std::uint8_t* b, const LogRecord& r) {
     b[20] = percent(r.insideRh); b[21] = percent(r.heaterPct); b[22] = static_cast<std::uint8_t>(r.phase); b[23] = r.valid ? 1 : 0;
     put32(b + 24, crc32(b, 24));
 }
-bool decodeRecord(const std::uint8_t* b, std::uint32_t expected, LogRecord& r) {
-    if (get32(b) != expected || get32(b + 24) != crc32(b, 24) || b[22] > static_cast<unsigned>(Phase::Fault) || b[23] > 1) return false;
+bool decodeRecord(const std::uint8_t* b, LogRecord& r) {
+    if (get32(b + 24) != crc32(b, 24) || b[22] > static_cast<unsigned>(Phase::Fault) || b[23] > 1) return false;
     r.sequence = get32(b); r.utc = get32(b + 4); r.activeSeconds = get32(b + 8); r.weightG = getFloat(b + 12);
     r.insideC = temperature(get16(b + 16)); r.outsideC = temperature(get16(b + 18));
     r.insideRh = percent(b[20]); r.heaterPct = percent(b[21]); r.phase = static_cast<Phase>(b[22]); r.valid = b[23] != 0;
@@ -47,7 +47,8 @@ std::uint32_t crc32(const std::uint8_t* bytes, std::size_t size) {
 }
 
 bool Journal::begin(StorageIO storage) {
-    io_ = storage; count_ = head_ = slot_ = 0; generation_ = lastSequence_ = 0;
+    static_assert(2 * headerSize + 2 * capacity * recordSize <= storageSize, "journal must fit AT24C32");
+    io_ = storage; count_ = slot_ = bank_ = compactions_ = 0; generation_ = lastSequence_ = 0;
     recovered_ = damaged_ = false; saved_ = SavedSession();
     for (unsigned i = 0; i < capacity; ++i) present_[i] = false;
     std::uint8_t a[headerSize] = {}, b[headerSize] = {};
@@ -58,18 +59,25 @@ bool Journal::begin(StorageIO storage) {
     if (!validA && !validB) return false;
     slot_ = validB && (!validA || static_cast<std::int32_t>(get32(b + 8) - get32(a + 8)) > 0) ? 1 : 0;
     const std::uint8_t* h = slot_ ? b : a;
-    generation_ = get32(h + 8); lastSequence_ = get32(h + 12); count_ = get16(h + 16); head_ = get16(h + 18);
+    generation_ = get32(h + 8); lastSequence_ = get32(h + 12); count_ = get16(h + 16);
+    bank_ = h[18]; compactions_ = h[19];
     saved_.phase = static_cast<Phase>(h[20]); saved_.recipe.initialMoisturePct = getFloat(h + 24);
     saved_.recipe.finalMoisturePct = getFloat(h + 28); saved_.recipe.setpointC = getFloat(h + 32);
     saved_.startWeightG = getFloat(h + 36); saved_.activeSeconds = get32(h + 40);
     Session validator;
-    if (!validator.restore(saved_, 0)) { count_ = head_ = 0; saved_ = SavedSession(); return false; }
+    if (!validator.restore(saved_, 0)) { count_ = 0; saved_ = SavedSession(); return false; }
+    std::uint32_t previous = 0; bool havePrevious = false;
     for (unsigned i = 0; i < count_; ++i) {
-        const unsigned index = (head_ + capacity - count_ + i) % capacity;
         std::uint8_t bytes[recordSize];
-        present_[index] = io_.read(io_.context, static_cast<std::uint16_t>(2 * headerSize + index * recordSize), bytes, recordSize) &&
-            decodeRecord(bytes, lastSequence_ - count_ + 1 + i, records_[index]);
-        if (!present_[index]) damaged_ = true;
+        const auto address = static_cast<std::uint16_t>(2 * headerSize + (bank_ * capacity + i) * recordSize);
+        present_[i] = io_.read(io_.context, address, bytes, recordSize) && decodeRecord(bytes, records_[i]);
+        if (present_[i]) {
+            const auto sequence = records_[i].sequence;
+            present_[i] = static_cast<std::int32_t>(lastSequence_ - sequence) >= 0 &&
+                          (!havePrevious || static_cast<std::int32_t>(sequence - previous) > 0);
+            if (present_[i]) { previous = sequence; havePrevious = true; }
+        }
+        if (!present_[i]) damaged_ = true;
     }
     recovered_ = true;
     return true;
@@ -78,8 +86,9 @@ bool Journal::begin(StorageIO storage) {
 bool Journal::writeHeader() {
     if (!persistent_) return false;
     std::uint8_t b[headerSize] = {};
-    put32(b, 0x32444741UL); put16(b + 4, 2); put16(b + 6, recordSize); put32(b + 8, generation_ + 1);
-    put32(b + 12, lastSequence_); put16(b + 16, static_cast<std::uint16_t>(count_)); put16(b + 18, static_cast<std::uint16_t>(head_));
+    put32(b, 0x33444741UL); put16(b + 4, 3); put16(b + 6, recordSize); put32(b + 8, generation_ + 1);
+    put32(b + 12, lastSequence_); put16(b + 16, static_cast<std::uint16_t>(count_));
+    b[18] = static_cast<std::uint8_t>(bank_); b[19] = static_cast<std::uint8_t>(compactions_);
     b[20] = static_cast<std::uint8_t>(saved_.phase); putFloat(b + 24, saved_.recipe.initialMoisturePct);
     putFloat(b + 28, saved_.recipe.finalMoisturePct); putFloat(b + 32, saved_.recipe.setpointC);
     putFloat(b + 36, saved_.startWeightG); put32(b + 40, saved_.activeSeconds); put32(b + 124, crc32(b, 124));
@@ -90,29 +99,45 @@ bool Journal::writeHeader() {
         std::memcmp(b, verify, headerSize) != 0) { persistent_ = false; return false; }
     slot_ = target; ++generation_; return true;
 }
+bool Journal::writeRecord(unsigned index, const LogRecord& record) {
+    if (!persistent_) return false;
+    std::uint8_t b[recordSize], verify[recordSize]; encodeRecord(b, record);
+    const auto offset = static_cast<std::uint16_t>(2 * headerSize + (bank_ * capacity + index) * recordSize);
+    if (!io_.write(io_.context, offset, b, recordSize) || !io_.read(io_.context, offset, verify, recordSize) ||
+        std::memcmp(b, verify, recordSize) != 0) { persistent_ = false; return false; }
+    return true;
+}
+void Journal::compact() {
+    // Preserve the first sample, every second interior sample and the most recent.
+    // Write a COMPLETE inactive bank before switching the CRC-protected header.
+    // Unlike in-place compaction, a power cut cannot invalidate the committed bank.
+    unsigned kept = 0;
+    for (unsigned i = 0; i < count_; ++i) {
+        if ((i % 2 == 0 || i + 1 == count_) && present_[i]) records_[kept++] = records_[i];
+    }
+    count_ = kept; bank_ ^= 1;
+    if (compactions_ < 12) ++compactions_;
+    for (unsigned i = 0; i < capacity; ++i) present_[i] = i < count_;
+    for (unsigned i = 0; i < count_ && persistent_; ++i) writeRecord(i, records_[i]);
+    writeHeader();
+}
 bool Journal::checkpoint(const SavedSession& session) { saved_ = session; return writeHeader(); }
 bool Journal::append(const LogRecord& input, const SavedSession& session) {
+    if (count_ == capacity) compact();
     LogRecord r = input; r.sequence = ++lastSequence_;
-    records_[head_] = r; present_[head_] = true;
-    if (persistent_) {
-        std::uint8_t b[recordSize], verify[recordSize]; encodeRecord(b, r);
-        const auto offset = static_cast<std::uint16_t>(2 * headerSize + head_ * recordSize);
-        if (!io_.write(io_.context, offset, b, recordSize) || !io_.read(io_.context, offset, verify, recordSize) ||
-            std::memcmp(b, verify, recordSize) != 0) persistent_ = false;
-    }
-    head_ = (head_ + 1) % capacity; if (count_ < capacity) ++count_;
+    records_[count_] = r; present_[count_] = true;
+    writeRecord(count_, r); ++count_;
     saved_ = session; return writeHeader();
 }
 bool Journal::clear(const SavedSession& session) {
-    count_ = head_ = 0; saved_ = session; damaged_ = false;
+    // Start in the OTHER bank so a power cut before header commit preserves the old batch.
+    count_ = 0; bank_ ^= 1; compactions_ = 0; saved_ = session; damaged_ = false;
     for (unsigned i = 0; i < capacity; ++i) present_[i] = false;
     return writeHeader();
 }
 bool Journal::get(unsigned int i, LogRecord& record) const {
-    if (i >= count_) return false;
-    const unsigned index = (head_ + capacity - count_ + i) % capacity;
-    if (!present_[index]) return false;
-    record = records_[index]; return true;
+    if (i >= count_ || !present_[i]) return false;
+    record = records_[i]; return true;
 }
 
 void encodeCalibration(std::uint8_t* b, std::size_t size, float f, std::int32_t offset, bool calibrated, bool tared) {
