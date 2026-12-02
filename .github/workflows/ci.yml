@@ -14,8 +14,8 @@ jobs:
     name: Controller, tools, and documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
       - name: Run dependency-free checks
@@ -30,11 +30,12 @@ jobs:
         board: [esp8266, esp32s3]
         sensors: [simulated, hardware]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
           cache: pip
+          cache-dependency-path: requirements-dev.txt
       - name: Install pinned PlatformIO CLI
         run: python -m pip install -r requirements-dev.txt
       - name: Select real sensors, with actuators still disabled
