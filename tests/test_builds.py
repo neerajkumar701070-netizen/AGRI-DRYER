@@ -33,7 +33,7 @@ class FirmwareBuildTests(unittest.TestCase):
             for mode, mode_flags in modes.items():
                 with self.subTest(board=board, mode=mode), tempfile.TemporaryDirectory() as directory:
                     binary = Path(directory) / "firmware-test"
-                    compile_cpp(binary, [ROOT / "tests/firmware_test.cpp",
+                    compile_cpp(binary, [ROOT / "tests/firmware_test.cpp", ROOT / "src/main.cpp",
                                          ROOT / "src/agridry/firmware.cpp", *CORE],
                                 ["-I", str(ROOT / "tests/stubs"), "-DAGRIDRY_IGNORE_LOCAL_CONFIG=1",
                                  *board_flags, *mode_flags])

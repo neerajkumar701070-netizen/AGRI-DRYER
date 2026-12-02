@@ -31,7 +31,7 @@ void pinMode(int pin, int mode) { events.push_back({pin, mode, true}); }
 namespace {
 void issue(const std::string& command) {
     for (char ch : command) Serial.incoming.push_back(ch);
-    while (Serial.available() > 0) agridry::firmware::tick();
+    while (Serial.available() > 0) loop();
 }
 
 std::string status() {
@@ -60,7 +60,7 @@ int main() {
         fakeTemperatures[config::chamberSensorPin] = 34.0f;
         fakeHumidities[config::chamberSensorPin] = 60.0f;
     }
-    firmware::begin();
+    setup();
     CHECK(saw("\"type\":\"boot\""));
     CHECK(contains(status(), "\"state\":\"idle\""));
     if (config::outputsEnabled) {
@@ -76,7 +76,7 @@ int main() {
     CHECK(saw("\"accepted\":false"));
     CHECK(contains(status(), "\"state\":\"idle\""));
     fakeNow = 2500;
-    firmware::tick();
+    loop();
     issue("start\r\n");
     CHECK(contains(status(), "\"state\":\"running\""));
     if (config::heaterEnabled) {
@@ -97,19 +97,19 @@ int main() {
     if (config::heaterEnabled) {
         fakeHumidities[config::chamberSensorPin] = 80.0f;
         fakeNow = 5001;
-        firmware::tick();
+        loop();
         CHECK(contains(status(), "\"fan_requested\":true"));
         CHECK(contains(status(), "\"heater_requested\":false"));
         fakeHumidities[config::chamberSensorPin] = 60.0f;
         fakeNow = 7502;
-        firmware::tick();
+        loop();
         CHECK(contains(status(), "\"fan_requested\":false"));
         CHECK(contains(status(), "\"heater_requested\":true"));
     }
 
     // The loop must latch stale data BEFORE reading a fresh replacement sample.
     fakeNow = 20001;
-    firmware::tick();
+    loop();
     CHECK(contains(status(), "\"fault\":\"stale_sensor\""));
     CHECK(contains(status(), "\"heater_requested\":false"));
     if (config::outputsEnabled) {
@@ -127,7 +127,7 @@ int main() {
     Serial.lines.clear();
     for (unsigned int i = 0; i < 100000; ++i) Serial.incoming.push_back('x');
     fakeNow = 40002;
-    firmware::tick();
+    loop();
     CHECK(Serial.incoming.size() >= 99968);
     CHECK(saw("\"fault\":\"stale_sensor\""));
     if (!config::outputsEnabled) CHECK(events.empty());

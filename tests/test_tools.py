@@ -129,6 +129,7 @@ class ArduinoExportTests(unittest.TestCase):
             sketch = export_arduino.export_sketch(destination)
             self.assertTrue(sketch.is_file())
             self.assertIn("void setup()", sketch.read_text())
+            self.assertIn("#include <Arduino.h>", sketch.read_text())
             self.assertTrue((destination / "src/agridry/firmware.cpp").is_file())
             self.assertEqual((destination / "src/agridry/controller.cpp").read_bytes(),
                              (ROOT / "src/agridry/controller.cpp").read_bytes())
