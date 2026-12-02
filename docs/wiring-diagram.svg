@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+<title id="title">AgriDry · ESP32-S3 logic wiring</title><desc id="desc">Logic nets only — NOT a mains/heater power schematic. Verify exact carrier, levels, buffers and independent protection.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#70876a"/></marker></defs>
+<rect width="1200" height="900" fill="#f7f7ef"/>
+<g font-family="Arial, sans-serif" fill="#244535"><text x="60" y="58" font-size="28" font-weight="700">AgriDry · ESP32-S3 logic wiring</text>
+<text x="60" y="88" font-size="14" fill="#687d60">Logic nets only — NOT a mains/heater power schematic. Verify exact carrier, levels, buffers and independent protection.</text>
+<rect x="60" y="145" width="355" height="160" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="175" font-size="17" font-weight="700">Shared I²C instruments</text>
+<text x="78" y="201" font-size="13" fill="#65795c">SHT30/31 0x44 · DS3231 0x68</text>
+<text x="78" y="222" font-size="13" fill="#65795c">AT24C32 0x57 · verify actual straps</text>
+<text x="78" y="243" font-size="13" fill="#65795c">PCF1 keypad 0x20 / PCF2 I/O 0x21</text>
+<text x="78" y="264" font-size="13" fill="#65795c">100 kHz bus; pull-ups to 3.3 V only</text>
+<rect x="495" y="145" width="310" height="160" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="513" y="175" font-size="17" font-weight="700">ESP32-S3 · full profile</text>
+<text x="513" y="201" font-size="13" fill="#65795c">GPIO8 SDA / GPIO9 SCL</text>
+<text x="513" y="222" font-size="13" fill="#65795c">GPIO5 heater RPWM</text>
+<text x="513" y="243" font-size="13" fill="#65795c">GPIO16 HX DOUT / GPIO15 HX SCK</text>
+<text x="513" y="264" font-size="13" fill="#65795c">GPIO4 inside / GPIO6 outside DHT11</text>
+<path d="M415 220H495" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="425" y="208" font-size="12" fill="#677b5e">SDA/SCL</text>
+<rect x="890" y="145" width="250" height="160" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="908" y="175" font-size="17" font-weight="700">PCF1 · keypad</text>
+<text x="908" y="201" font-size="13" fill="#65795c">P0–P3 rows</text>
+<text x="908" y="222" font-size="13" fill="#65795c">P4–P7 columns</text>
+<text x="908" y="243" font-size="13" fill="#65795c">4×4 matrix</text>
+<text x="908" y="264" font-size="13" fill="#65795c">No held-key repeat</text>
+<path d="M805 220H890" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="835" y="207" font-size="12" fill="#677b5e">I²C</text>
+<rect x="60" y="390" width="355" height="150" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="420" font-size="17" font-weight="700">Write-only TFT + scale</text>
+<text x="78" y="446" font-size="13" fill="#65795c">TFT MOSI11 / CLK12 / DC10</text>
+<text x="78" y="467" font-size="13" fill="#65795c">TFT CS13 / RESET14; NO MISO</text>
+<text x="78" y="488" font-size="13" fill="#65795c">Backlight: reviewed supply, not GPIO</text>
+<text x="78" y="509" font-size="13" fill="#65795c">HX711 signal must be 3.3 V safe</text>
+<path d="M495 280H455V460H415" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="457" y="370" font-size="12" fill="#677b5e">direct nets</text>
+<rect x="495" y="390" width="310" height="170" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="513" y="420" font-size="17" font-weight="700">PCF2 · I/O 0x21</text>
+<text x="513" y="446" font-size="13" fill="#65795c">P0: heater enable HIGH</text>
+<text x="513" y="467" font-size="13" fill="#65795c">P1: exhaust enable HIGH</text>
+<text x="513" y="488" font-size="13" fill="#65795c">P2: buzzer LOW</text>
+<text x="513" y="509" font-size="13" fill="#65795c">P3 door closed LOW / P4 airflow LOW</text>
+<text x="513" y="530" font-size="13" fill="#65795c">P5–P7 unused, released HIGH</text>
+<path d="M650 305V390" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="661" y="355" font-size="12" fill="#677b5e">I²C</text>
+<rect x="890" y="390" width="250" height="170" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="908" y="420" font-size="17" font-weight="700">Reviewed buffers/drivers</text>
+<text x="908" y="446" font-size="13" fill="#65795c">BTS7960 RPWM + enables</text>
+<text x="908" y="467" font-size="13" fill="#65795c">LPWM held inactive</text>
+<text x="908" y="488" font-size="13" fill="#65795c">L298N fixed direction + enable</text>
+<text x="908" y="509" font-size="13" fill="#65795c">Buzzer via suitable driver</text>
+<text x="908" y="530" font-size="13" fill="#65795c">Never drive loads from a PCF</text>
+<path d="M805 470H890" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="7 5"/>
+<text x="813" y="458" font-size="12" fill="#677b5e">gate nets</text>
+<path d="M805 270H850V405H890" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="7 5"/>
+<text x="854" y="334" font-size="12" fill="#677b5e">PWM5</text>
+<rect x="60" y="630" width="745" height="100" rx="14" fill="#fae9de" stroke="#cba28a"/>
+<text x="78" y="660" font-size="17" font-weight="700">Inactive latch 0xFC is applied AFTER firmware starts</text>
+<text x="78" y="686" font-size="13" fill="#65795c">PCF power-up HIGH can assert enables. Use external fail-low gating and verify boot/reset/brownout.</text>
+<text x="78" y="707" font-size="13" fill="#65795c">Door / airflow inputs must rise HIGH on broken wire. Do not bridge proof contacts.</text>
+<rect x="890" y="630" width="250" height="100" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="908" y="660" font-size="17" font-weight="700">Fan 2 · external</text>
+<text x="908" y="686" font-size="13" fill="#65795c">Permanent protected supply</text>
+<text x="908" y="707" font-size="13" fill="#65795c">MCU does not command it</text>
+<rect x="60" y="785" width="1080" height="80" rx="14" fill="#fae9de" stroke="#cba28a"/>
+<text x="78" y="815" font-size="17" font-weight="700">Independent thermal / door / airflow / emergency power isolation is mandatory</text>
+<text x="78" y="841" font-size="13" fill="#65795c">NodeMCU has a DIFFERENT map including bootstrap/RX constraints. Read PIN-MAP.md before connecting anything.</text>
+</g></svg>

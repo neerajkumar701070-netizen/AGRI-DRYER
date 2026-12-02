@@ -11,20 +11,29 @@ struct Calibration {
 };
 
 class ScaleFilter {
-public:
+  public:
     void push(std::int32_t raw, std::uint32_t nowMs);
     void tick(std::uint32_t nowMs);
     bool tare(std::uint32_t nowMs);
     bool calibrate(float referenceG, std::uint32_t nowMs);
-    bool restore(const Calibration& calibration);
-    const Calibration& calibration() const { return calibration_; }
+    bool restore(const Calibration &calibration);
+    const Calibration &calibration() const {
+        return calibration_;
+    }
     bool connected(std::uint32_t nowMs) const;
     bool stable(std::uint32_t nowMs) const;
-    bool overload() const { return saturated_ || (calibration_.calibrated && grams() > 50000); }
+    bool overload() const {
+        return saturated_ || (calibration_.calibrated && grams() > 50000);
+    }
     float grams() const;
-    double raw() const { return filtered_; }
-    std::uint32_t sampledAtMs() const { return sampledAtMs_; }
-private:
+    double raw() const {
+        return filtered_;
+    }
+    std::uint32_t sampledAtMs() const {
+        return sampledAtMs_;
+    }
+
+  private:
     void clear();
     Calibration calibration_;
     std::int32_t samples_[8] = {};

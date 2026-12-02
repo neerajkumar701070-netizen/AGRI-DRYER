@@ -6,12 +6,12 @@
 namespace agridry {
 namespace full {
 class Application {
-public:
+  public:
     Application();
     void begin();
     void tick();
     void serviceSafety();
-    CommandResult dispatch(const Command& command);
+    CommandResult dispatch(const Command &command);
     StatusContext context() const;
     void record();
     void silence();
@@ -19,7 +19,8 @@ public:
     ScaleFilter scale;
     Journal journal;
     Reading reading;
-private:
+
+  private:
     void serviceSerial();
     void serviceKeypad(std::uint32_t nowMs);
     void persistTransition(Phase previous);
@@ -31,7 +32,16 @@ private:
     std::uint32_t noticeUntilMs_ = 0;
     unsigned int serialLength_ = 0, inputLength_ = 0;
     bool serialOverflow_ = false;
-    enum class Entry { None, InitialMoisture, FinalMoisture, Temperature, ReferenceMass, Continue, ConfirmTare, ConfirmNewBatch } entry_ = Entry::None;
+    enum class Entry {
+        None,
+        InitialMoisture,
+        FinalMoisture,
+        Temperature,
+        ReferenceMass,
+        Continue,
+        ConfirmTare,
+        ConfirmNewBatch
+    } entry_ = Entry::None;
 };
 extern Application application;
 } // namespace full

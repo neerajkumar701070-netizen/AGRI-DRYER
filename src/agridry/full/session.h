@@ -7,8 +7,19 @@ namespace full {
 
 enum class Phase : std::uint8_t { Setup, Drying, Paused, TargetReached, Finished, Fault };
 enum class Problem : std::uint8_t {
-    None, Configuration, Environment, StaleEnvironment, Scale, StaleScale,
-    Overload, LoadChanged, Io, OverTemperature, NoTemperatureRise, RunTimeout, Airflow
+    None,
+    Configuration,
+    Environment,
+    StaleEnvironment,
+    Scale,
+    StaleScale,
+    Overload,
+    LoadChanged,
+    Io,
+    OverTemperature,
+    NoTemperatureRise,
+    RunTimeout,
+    Airflow
 };
 
 struct Recipe {
@@ -64,10 +75,10 @@ struct SavedSession {
 };
 
 class Session {
-public:
-    explicit Session(const Limits& limits = Limits());
-    void update(const Reading& reading, std::uint32_t nowMs);
-    bool configure(const Recipe& recipe);
+  public:
+    explicit Session(const Limits &limits = Limits());
+    void update(const Reading &reading, std::uint32_t nowMs);
+    bool configure(const Recipe &recipe);
     bool setTemperature(float temperatureC);
     bool start(std::uint32_t nowMs);
     bool pause(std::uint32_t nowMs);
@@ -76,33 +87,61 @@ public:
     bool finish(std::uint32_t nowMs);
     bool newBatch();
     bool resetFault(std::uint32_t nowMs);
-    bool restore(const SavedSession& saved, std::uint32_t nowMs);
+    bool restore(const SavedSession &saved, std::uint32_t nowMs);
     SavedSession saved() const;
 
-    Phase phase() const { return phase_; }
-    Problem problem() const { return problem_; }
-    const char* pauseReason() const { return pauseReason_; }
-    const Recipe& recipe() const { return recipe_; }
-    const Reading& reading() const { return reading_; }
-    Demand demand() const { return demand_; }
-    float startWeightG() const { return startWeightG_; }
+    Phase phase() const {
+        return phase_;
+    }
+    Problem problem() const {
+        return problem_;
+    }
+    const char *pauseReason() const {
+        return pauseReason_;
+    }
+    const Recipe &recipe() const {
+        return recipe_;
+    }
+    const Reading &reading() const {
+        return reading_;
+    }
+    Demand demand() const {
+        return demand_;
+    }
+    float startWeightG() const {
+        return startWeightG_;
+    }
     float targetWeightG() const;
     float dryMatterG() const;
     float estimatedMoisturePct() const;
     float progressPct() const;
     float etaSeconds() const;
-    bool etaMeasured() const { return rateGph_ >= 0.5f; }
-    bool etaWindowReady() const { return rateWindowReady_; }
-    std::uint32_t activeSeconds() const { return activeMs_ / 1000; }
+    bool etaMeasured() const {
+        return rateGph_ >= 0.5f && reading_.stable && activeMs_ - lastMassPointMs_ <= 90000;
+    }
+    bool etaWindowReady() const {
+        return rateWindowReady_;
+    }
+    std::uint32_t activeSeconds() const {
+        return activeMs_ / 1000;
+    }
     bool environmentReady(std::uint32_t nowMs) const;
     bool scaleReady(std::uint32_t nowMs) const;
     bool ready(std::uint32_t nowMs) const;
-    bool configurationEditable() const { return phase_ == Phase::Setup; }
-    bool scaleEditable() const { return phase_ == Phase::Setup; }
-    bool targetConfirming() const { return confirming_; }
-    bool hasBatch() const { return startWeightG_ > 0; }
+    bool configurationEditable() const {
+        return phase_ == Phase::Setup;
+    }
+    bool scaleEditable() const {
+        return phase_ == Phase::Setup;
+    }
+    bool targetConfirming() const {
+        return confirming_;
+    }
+    bool hasBatch() const {
+        return startWeightG_ > 0;
+    }
 
-private:
+  private:
     void fail(Problem problem);
     void regulate(std::uint32_t nowMs, float dtSeconds);
     void resetRegulation();
@@ -116,11 +155,14 @@ private:
     Phase phase_ = Phase::Setup;
     Phase phaseBeforeFault_ = Phase::Setup;
     Problem problem_ = Problem::None;
-    const char* pauseReason_ = "none";
+    const char *pauseReason_ = "none";
     float startWeightG_ = 0;
     float integral_ = 0;
     float rateGph_ = 0;
-    struct MassPoint { std::uint32_t activeMs = 0; float grams = 0; };
+    struct MassPoint {
+        std::uint32_t activeMs = 0;
+        float grams = 0;
+    };
     MassPoint massPoints_[32];
     unsigned massPointCount_ = 0, nextMassPoint_ = 0;
     float noRiseReferenceC_ = 0;
@@ -142,10 +184,10 @@ private:
     bool rateWindowReady_ = false;
 };
 
-bool validRecipe(const Recipe& recipe, const Limits& limits = Limits());
-const char* phaseName(Phase phase);
-const char* problemName(Problem problem);
-bool parseFiniteNumber(const char* text, float& value);
+bool validRecipe(const Recipe &recipe, const Limits &limits = Limits());
+const char *phaseName(Phase phase);
+const char *problemName(Problem problem);
+bool parseFiniteNumber(const char *text, float &value);
 
 } // namespace full
 } // namespace agridry

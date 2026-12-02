@@ -1,0 +1,44 @@
+AGRI-DRYER / AgriDry v0.2 — FULL PROFILE CONFIGURATION REFERENCE
+=============================================================
+Numbers are SoC GPIO numbers, NOT board header positions. Logic side only.
+Read PIN-MAP.md and production/commissioning.md before wiring. Loads isolated.
+
+Maintained pins/guards: src/agridry/full/config.h
+Private local settings: src/agridry/full/local_full_config.h (Git ignored)
+Private station secrets: src/agridry/full/network_secrets.h (Git ignored)
+Template: production/full_config.example.h (hardware, outputs OFF, heater OFF)
+
+FULL defaults:
+  AGRIDRY_FULL_HARDWARE = 0  synthetic sensors
+  AGRIDRY_FULL_OUTPUTS  = 0  no physical fan/heater enable
+  AGRIDRY_FULL_HEATER   = 0  additional opt-in required
+  AGRIDRY_FULL_NETWORK  = 1  local HTTP and station/fallback AP
+  AGRIDRY_ACK_BOOTSTRAP_PINS = 0 (ESP8266 hardware requires reviewed opt-in)
+
+ESP8266 NodeMCU / esp8266-full:
+  I2C SDA=4 (D2) SCL=5 (D1)
+  Heater PWM=12 (D6); HX711 DOUT=16 (D0), SCK=15 (D8, boot LOW)
+  DHT11 inside=0 (D3, boot HIGH), outside=3 (RX, TX-only console)
+  TFT SCK=14 (D5), MOSI=13 (D7), DC=2 (D4, boot HIGH)
+  TFT CS tied low; TFT reset tied to board reset; no TFT MISO!
+  REQUIRED: isolate/tri-state external USB-UART TX from GPIO3 during DHT use.
+  TX-only firmware does NOT isolate an external bridge; a stock carrier may need modification.
+  GPIO12 is HEATER PWM, never TFT MISO. Disconnect outdoor DHT RX for uploads.
+
+ESP32-S3 / esp32s3-full:
+  I2C SDA=8 SCL=9
+  Heater PWM=5; HX711 DOUT=16 SCK=15
+  DHT11 inside=4 outside=6
+  TFT SCK=12 MOSI=11 DC=10 CS=13 RESET=14; no TFT MISO
+  Verify actual flash/PSRAM/carrier and USB CDC settings.
+
+Default 7-bit bus addresses:
+  Keypad PCF1=0x20, I/O PCF2=0x21, SHT30/31=0x44, RTC=0x68, AT24C32=0x57
+  PCF1 P0..P3 rows, P4..P7 columns
+  PCF2 P0 heater-enable HIGH, P1 exhaust-enable HIGH, P2 buzzer LOW
+  PCF2 P3 door-closed LOW, P4 airflow-asserted LOW, P5..P7 unused/released
+  Inactive output byte 0xFC. PCF power-on high is NOT a guaranteed safe enable.
+  Use reviewed fail-low buffer/gate hardware, never drive a load from PCF/GPIO.
+
+Do not mix these maps with lite esp8266 / esp32s3 DHT22 maps.
+No runtime command can change physical-output permissions or pin assignments.

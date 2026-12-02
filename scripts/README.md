@@ -1,18 +1,17 @@
 # Development scripts
 
-Run from the repository root with Python 3.9+ and a C++11 compiler:
+Run from repository root, Python 3.9+ and C++11 compiler (`g++`, or set `CXX`).
 
-```sh
-python3 scripts/check.py
-python3 scripts/run_demo.py
-```
+- `python3 scripts/check.py`: strict full/lite native tests, dashboard bundle check,
+  reproducible fixture, Python HTTP/tools/export tests, host-double builds, compile guards
+  and repository/doc links. No downloads or physical I/O.
+- `python3 scripts/run_dashboard.py --host 0.0.0.0 --port 8080`: local dashboard backed by the
+  real portable C++ full core and synthetic sensors. Relative browser APIs work in a hosted
+  preview. Desktop-only controls are not present on device firmware.
+- `python3 scripts/run_demo.py`: deterministic lite JSONL demo.
+- `common.py`: shared native build helper and source lists.
 
-- `check.py`: strict native control tests, deterministic demo comparison, Python utility
-  tests, host-double firmware integration checks, unsafe-configuration compile checks,
-  screenshot-layout and local Markdown-link checks.
-- `run_demo.py`: compile/run the shared control core against synthetic inputs; output is JSONL.
-- `common.py`: shared compiler helper. Set `CXX=clang++` to choose a different C++ compiler.
-
-Executables are created in temporary directories and removed automatically. No network access
-is required. These scripts do **not** replace real ESP compilation or bench testing. See
-[testing.md](../docs/testing.md) for the separate PlatformIO and hardware validation paths.
+Native executables are temporary, not committed. The dashboard server is a development
+server, not a secure public service or proxy to hardware. It cannot energize physical loads.
+These scripts do not replace actual ESP cross-builds or installation commissioning. See
+[testing](../docs/testing.md) and [demo notes](../demo/README.md).

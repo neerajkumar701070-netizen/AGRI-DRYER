@@ -3,255 +3,2802 @@
 #include <Arduino.h>
 static const char dashboardHtml[] PROGMEM = R"AGRIDRY_UI(<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173e30">
-  <meta name="description" content="AgriDry local coffee-dryer monitoring and research controls.">
-  <title>AgriDry · Drying workspace</title>
-  <style>
-:root{--paper:#f6f5ef;--white:#fff;--ink:#24382e;--muted:#748075;--green:#224d38;--lime:#e6edce;--line:#e3e6dc;--amber:#9d681f;--red:#9b3830;--radius:17px;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;display:flex;font-size:14px;line-height:1.5}button,input{font:inherit}a{color:inherit;text-decoration:none}button,a,input{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.42}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9ba978;outline-offset:4px}[hidden]{display:none!important}.sidebar{width:232px;flex:0 0 232px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;background:#fdfdf9;border-right:1px solid var(--line);padding:35px 23px 24px;z-index:5}.brand{display:flex;gap:10px;align-items:center;font-size:30px;letter-spacing:-1.6px;font-weight:760}.brand-light{font-weight:400}.brand small{display:block;font-size:6.9px;letter-spacing:1.4px;font-weight:650;margin-top:1px;color:#7d887a}.brand-mark{width:41px;height:45px;border-radius:12px;background:var(--green);display:grid;place-items:center}.brand-mark svg{width:32px;fill:none;stroke:#e8eecf;stroke-width:2.3;stroke-linecap:round}.nav-label{font-size:9px;letter-spacing:2px;color:#99a193;margin:58px 12px 16px;font-weight:700}nav{display:flex;flex-direction:column;gap:8px}.nav-item{display:flex;align-items:center;gap:12px;font-size:12px;color:#758170;padding:13px 12px;border-radius:9px;font-weight:550}.nav-item span{font-size:22px;line-height:1;width:23px;text-align:center}.nav-item.active,.nav-item:hover{background:#eaf0de;color:#24452f}.sidebar-note{margin-top:52px;background:#f2f3e8;border:1px solid #e7e9da;border-radius:12px;padding:17px 15px}.sun-icon{display:block;font-size:31px;color:#8d9a68;margin-bottom:7px;line-height:1}.sidebar-note strong{font-size:12px;line-height:1.7;font-weight:600}.sidebar-note p{color:#8b9381;font-size:10px;line-height:1.8;margin-bottom:0}.sidebar-footer{margin-top:auto;padding-top:35px;font-size:10px;color:#929989}.version{display:flex;justify-content:space-between;color:#5a6a54;font-weight:650}.version span{font-size:9px;color:#9a9f90}.sidebar-footer p{line-height:1.8}.sidebar-footer a{font-size:10px;color:#556e47}main{margin-left:232px;width:calc(100% - 232px);max-width:1850px;padding:39px 42px 24px}.page-header{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:29px}.eyebrow{font-size:9px;letter-spacing:1.6px;color:#879079;font-weight:700}.page-header h1{font-size:34px;line-height:1.2;letter-spacing:-1.3px;margin:8px 0 9px;font-weight:600}.page-header h1 span{color:#91a16a}.page-header p{font-size:12px;color:#8a9183;margin:0}.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;white-space:nowrap}.connection{background:#e9eee1;border:1px solid #dce4d1;border-radius:20px;padding:6px 12px;font-size:10px;color:#527244;display:flex;align-items:center;gap:6px}.connection i{width:5px;height:5px;border-radius:50%;background:#6d9255}.connection.waiting{color:#8e733a;background:#f4efde;border-color:#e8dfc8}.connection.waiting i{background:#af9254}.connection.offline{color:var(--red);background:#f8e8e3;border-color:#edcfc4}.connection.offline i{background:var(--red)}.clock{font-size:10px;color:#92998b}.session-hero{display:grid;grid-template-columns:1.65fr 1fr;min-height:240px;border:1px solid #dce1cf;border-radius:var(--radius);overflow:hidden;margin-bottom:19px;background:#eff2e5}.session-main{padding:25px 28px;display:flex;flex-direction:column;min-width:0}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:15px}.section-kicker{font-size:9px;letter-spacing:1.3px;font-weight:600;color:#78886a;display:flex;align-items:center;gap:6px}.status-dot{width:5px;height:5px;background:#7d9759;border-radius:50%}.pill{display:inline-block;background:#ffffff85;border:1px solid #dce3cf;border-radius:20px;padding:3px 9px;font-size:9px;color:#71805e;white-space:nowrap}.session-main h2{font-size:30px;line-height:1.25;letter-spacing:-1px;font-weight:550;margin:18px 0 7px}.session-main>p{max-width:550px;color:#7c896d;font-size:11px;line-height:1.8;margin:0}.session-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px}.button{border:1px solid transparent;border-radius:7px;padding:10px 15px;font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:21px;min-height:35px;transition:background .15s,transform .15s}.button:not(:disabled):hover{transform:translateY(-1px)}.primary{background:var(--green);color:#fff}.primary:not(:disabled):hover{background:#173c2a}.secondary{background:#fff;border-color:#dce2d2;color:#536a42}.quiet{color:#8e6d50;background:transparent;border-color:#d4d9c7}.warning{background:#f0d8aa;color:#6c4815;border-color:#dcc394}.hero-foot{margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:9px;color:#89927b}.permission{font-size:8px;font-weight:650;letter-spacing:1px;color:#71825c}.permission.armed{color:#ae4a30}.weight-feature{position:relative;background:#e4ebd0;padding:28px 28px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #d9e0c7}.feature-label{font-size:9px;letter-spacing:1.3px;color:#76865b;font-weight:650;display:flex;justify-content:space-between;z-index:1}.feature-label span{font-size:18px;color:#93a17a}.weight-number{display:flex;align-items:baseline;gap:9px;z-index:1;line-height:1.1;margin:17px 0 22px}.weight-number>span{font-size:65px;font-weight:500;letter-spacing:-3px}.weight-number small{font-size:23px;color:#83916a}.weight-bottom{display:flex;flex-direction:column;gap:8px;align-items:flex-start;z-index:1}.weight-bottom>span:last-child{font-size:10px;color:#84916e}.bean-art{position:absolute;width:150px;right:-29px;bottom:13px;fill:none;stroke:#a2b480;stroke-width:1.3;opacity:.26;transform:rotate(-8deg)}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}.metric-card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:19px 18px 15px;min-width:0}.metric-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:8px;letter-spacing:1px;color:#838e79;font-weight:650;white-space:nowrap}.metric-icon{font-size:19px;color:#9eaf83;line-height:1}.metric-value{font-size:33px;font-weight:500;letter-spacing:-1px;margin:13px 0 11px;line-height:1.2;white-space:nowrap}.metric-value small{font-size:12px;color:#a1a897;margin-left:3px;font-weight:400;letter-spacing:0}.metric-detail{display:flex;justify-content:space-between;gap:7px;font-size:9px;color:#8b947f;flex-wrap:wrap}.metric-detail>span:last-child{color:#5c7648}.estimate-label{color:#ae8c51!important}.metric-sub{font-size:8px;color:#a3aa9a;border-top:1px solid #f0f1e9;margin-top:10px;padding-top:9px;line-height:1.6}.time-value{font-size:29px}.thin-progress{height:4px;border-radius:4px;background:#f0f1e9;margin-top:-3px;margin-bottom:9px;overflow:hidden}.thin-progress span{height:100%;width:0;display:block;background:#afbc86}.process-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:19px;margin-bottom:20px}.panel{border:1px solid var(--line);background:var(--white);border-radius:var(--radius);padding:24px}.panel-header{display:flex;justify-content:space-between;align-items:center;gap:10px}.panel h2{font-size:18px;font-weight:550;letter-spacing:-.4px;margin:6px 0 0}.download-link{font-size:9px;color:#748460;border:1px solid #e5e9df;border-radius:6px;padding:7px 10px;white-space:nowrap}.chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:23px 0 12px}.segmented{background:#f4f5ee;display:flex;gap:3px;padding:3px;border-radius:7px}.segmented button{background:none;border:0;color:#9ca48f;padding:6px 11px;font-size:9px;border-radius:5px}.segmented .selected{background:white;box-shadow:0 1px 3px #3441250b;color:#5c7146}.chart-note{font-size:8px;color:#a1aa96}.chart-wrap{height:242px;position:relative}canvas{display:block;width:100%;height:100%}.chart-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;color:#9ca78e;text-align:center;background:#ffffffc9}.chart-empty>span{font-size:45px;line-height:1;margin-bottom:8px;color:#b1bca2}.chart-empty strong{font-weight:500;font-size:12px}.chart-empty p{font-size:9px;color:#b1b8a7;margin-top:6px}.chart-legend{display:flex;gap:14px;align-items:center;margin-top:15px;font-size:8px;color:#8d9980;flex-wrap:wrap}.chart-legend>span{display:flex;align-items:center;gap:5px}.chart-legend>span:last-child{margin-left:auto;font-size:7px;color:#afb6a5}.legend-dot{width:5px;height:5px;background:#647f4b;border-radius:50%}.legend-line{width:12px;border-top:1px dashed #bfaa7d}.triangle-panel>p{color:#929d85;font-size:10px;line-height:1.8;margin:9px 0 0}.triangle-visual{position:relative;margin-top:39px}.triangle-visual svg{display:block;width:100%;height:156px;overflow:visible}.triangle-visual svg circle{fill:#899f68;stroke:white;stroke-width:2}.triangle-visual svg text{fill:#9aa68b;font:8px Arial,sans-serif;letter-spacing:1px}.triangle-visual svg .triangle-number{fill:#576e42;font-size:21px;letter-spacing:-.4px}.triangle-top{position:absolute;top:-23px;left:0;right:0;text-align:center;font-size:8px;color:#919e80}.triangle-top strong{display:block;font-size:16px;font-weight:500;color:#71865b}.triangle-labels{display:flex;justify-content:space-between;font-size:7px;color:#a1ad93;letter-spacing:1px;margin:0 0 22px}.triangle-labels span{display:flex;flex-direction:column}.triangle-labels span:last-child{text-align:right}.triangle-labels strong{font-size:16px;color:#5b7147;letter-spacing:-.5px;font-weight:500;margin-top:4px}.batch-progress-label{display:flex;justify-content:space-between;font-size:9px;color:#96a087}.batch-progress-label strong{font-weight:500;color:#67834f}.batch-progress{height:6px;background:#f1f3ea;border-radius:6px;margin:7px 0 13px;overflow:hidden}.batch-progress>span{display:block;height:100%;width:0;background:#829d62;transition:width .3s}.formula{font-size:9px;letter-spacing:.1px;background:#f6f7f1;border:1px solid #edf0e5;padding:9px;text-align:center;color:#97a088;border-radius:6px}.system-strip{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:23px;border:1px solid var(--line);background:#f0f2e8;border-radius:12px;padding:18px 8px}.system-strip>div{padding:0 16px;border-right:1px solid #dfe4d3}.system-strip>div:last-child{border:0}.system-strip span{font-size:7px;letter-spacing:1.1px;color:#9ba68c;display:block}.system-strip strong{font-weight:500;font-size:10px;color:#647d50;display:block;margin-top:6px}.settings-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:19px;margin-bottom:20px}.panel-description{font-size:10px;color:#99a28c;line-height:1.8;max-width:660px;margin:12px 0 22px}.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}label{font-size:10px;color:#6e805c;font-weight:500;display:block}label span{display:block;font-size:8px;font-weight:400;color:#a6ae9b;margin:2px 0 7px}input{border:1px solid #e1e6d8;background:#fafbf6;border-radius:7px;min-width:0;width:100%;padding:10px 11px;color:#536b41;font-size:12px;min-height:37px}input:disabled{background:#f3f4ed;color:#aab19e;cursor:not-allowed}.form-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #edf0e5;margin-top:21px;padding-top:17px}.form-footer>span{font-size:9px;color:#a1ab93}.control-panel{background:#f9faf3}.control-panel>p{font-size:10px;color:#99a48a;line-height:1.9;margin:14px 0 19px}.control-panel small{font-size:8px;color:#a8b09c;line-height:1.8;display:block;margin:9px 0 8px}.control-panel>label{margin-bottom:6px}.token-input{position:relative}.token-input input{padding-right:87px;background:white;font-size:11px}.token-input>span{position:absolute;right:9px;top:12px;font-size:7px;letter-spacing:.6px;color:#a6ad99}.text-button{border:0;background:none;padding:4px 0;font-size:9px;color:#6b8255;font-weight:600}.input-action{display:flex;gap:8px;align-items:center;margin-top:7px}.input-action input{flex:1;min-width:0}.input-action button{flex:0 0 auto}.live-setpoint{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}.continue-panel{margin-top:12px}.calibration-panel{margin-bottom:20px}.calibration-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.calibration-step{display:flex;gap:15px;padding-top:3px}.step-number{border-radius:50%;width:31px;height:31px;flex:0 0 31px;background:#f0f3e7;display:grid;place-items:center;font-size:9px;color:#8da46e}.calibration-step strong,.calibration-step label{font-size:11px;font-weight:500;color:#68814f}.calibration-step p{color:#a1ab92;font-size:9px;margin:5px 0 11px}.calibration-step>div{flex:1}.calibration-step form{margin:0}.small-note{font-size:9px;color:#a59674;background:#f7f4e9;border-radius:5px;padding:8px 12px;margin:20px 0 0}.page-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:9px;color:#afb6a3;font-size:8px}.page-footer strong{font-weight:500;font-size:10px;color:#8d9c7b}.page-footer span{text-align:right;max-width:650px}.alert,.demo-banner{font-size:11px;padding:12px 16px;border-radius:9px;background:#faf1da;border:1px solid #eaddb8;color:#967532;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:15px;line-height:1.7}.fault-alert{display:block;background:#faeae5;border-color:#ebc9bd;color:#9b4e3c}.fault-alert strong{display:block}.fault-alert span{font-size:10px}.demo-banner{background:#eef2e3;border-color:#dde4cf;color:#7e8f64;font-size:9px}.demo-banner strong{color:#657c4d}.demo-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed #d8dfca;border-radius:9px;padding:14px;margin:0 0 18px}.demo-tools>span{font-size:7px;letter-spacing:.8px;color:#9ca98a;margin-right:auto}.demo-tools button{border:1px solid #dde4d1;background:#fafbf7;color:#81916d;font-size:8px;padding:6px 9px;border-radius:5px}.toast{position:fixed;bottom:24px;left:calc(50% + 90px);transform:translateX(-50%);background:#284733;color:#fff;padding:13px 20px;font-size:12px;border-radius:10px;box-shadow:0 9px 30px #24342b22;z-index:20;max-width:600px;width:max-content;max-width:min(620px,85vw)}.toast.error{background:#944f3c}.cached .metric-value,.cached .weight-number{opacity:.45}@media(min-width:1550px){main{padding:45px 55px}.session-hero{min-height:265px}.session-main{padding:28px 33px}.weight-feature{padding:30px 35px}.chart-wrap{height:285px}.triangle-visual svg{height:188px}.metric-card{padding:23px}.metric-top{font-size:9px}.metric-sub{font-size:9px}.panel{padding:28px}}@media(max-width:1230px){.sidebar{width:196px;flex-basis:196px;padding:30px 17px}.brand{font-size:27px}.brand small{font-size:6px}.brand-mark{width:35px;height:39px}main{margin-left:196px;width:calc(100% - 196px);padding:28px 25px}.metric-top{font-size:7px;letter-spacing:.6px}.metric-value{font-size:28px}.metric-card{padding:15px 13px}.metric-value small{font-size:10px}.session-main h2{font-size:26px}.weight-number>span{font-size:55px}.panel{padding:20px}.panel h2{font-size:16px}.metric-detail{font-size:8px}.system-strip>div{padding:0 11px}.settings-grid{grid-template-columns:1.4fr 1fr}.form-grid{gap:10px}.page-header h1{font-size:30px}.chart-wrap{height:220px}.chart-legend{gap:8px}.chart-legend>span:last-child{font-size:6px}.triangle-visual svg{height:145px}.triangle-visual{margin-top:34px}.triangle-labels{margin-bottom:13px}.clock{font-size:9px}}@media(max-width:1000px){.sidebar{width:78px;flex-basis:78px;padding:28px 12px;align-items:center}.brand>span:last-child,.nav-label,.nav-item:not(.active),.sidebar-note,.sidebar-footer{display:none}.brand-mark{width:39px;height:43px}.nav-item{font-size:0;padding:12px;margin-top:40px}.nav-item span{font-size:24px}.nav-item.active{background:#eaf0de}main{margin-left:78px;width:calc(100% - 78px);padding:25px}.process-grid{grid-template-columns:1.5fr 1fr}.metric-grid{gap:10px}.session-main{padding:23px}.weight-feature{padding:23px}.settings-grid{grid-template-columns:1.3fr 1fr}.panel h2{font-size:15px}.control-panel>p{font-size:9px}.token-input input{padding-right:11px}.token-input>span{display:none}.toast{left:calc(50% + 30px)}}@media(max-width:760px){.sidebar{position:relative;inset:auto;width:100%;height:64px;flex-direction:row;justify-content:space-between;padding:10px 20px;border-right:0;border-bottom:1px solid var(--line)}.brand>span:last-child{display:block;font-size:23px}.brand small{font-size:5px;letter-spacing:1px}.brand-mark{width:32px;height:35px}.brand-mark svg{width:26px}.sidebar nav{display:none}.sidebar-footer{display:block;margin:0;padding:0}.sidebar-footer p,.sidebar-footer a{display:none}.version{gap:10px}body{display:block}main{margin:0;width:100%;padding:25px 18px}.page-header{align-items:flex-start;gap:14px}.page-header h1{font-size:27px}.page-header p{font-size:10px;max-width:240px}.header-right{padding-top:4px}.clock{font-size:8px;max-width:110px;white-space:normal;text-align:right}.connection{font-size:8px;padding:5px 8px}.eyebrow{font-size:7px;letter-spacing:1.2px}.session-hero{grid-template-columns:1.3fr 1fr;min-height:240px}.session-main{padding:19px 17px}.session-main h2{font-size:23px;margin-top:14px}.session-main>p{font-size:9px}.hero-top{gap:5px;flex-wrap:wrap}.section-kicker{font-size:7px}.pill{font-size:7px;padding:3px 6px}.weight-feature{padding:20px 16px}.weight-number>span{font-size:43px;letter-spacing:-2px}.weight-number small{font-size:18px}.feature-label{font-size:7px;letter-spacing:.8px}.weight-bottom>span:last-child{font-size:8px}.hero-foot{font-size:7px;margin-top:16px;gap:6px}.permission{font-size:6px}.button{font-size:9px;padding:9px 11px;gap:10px}.session-actions{gap:7px;margin-top:15px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metric-card{padding:17px}.metric-top{font-size:8px}.metric-value{font-size:32px}.metric-detail{font-size:9px}.process-grid{grid-template-columns:1fr}.chart-wrap{height:250px}.panel h2{font-size:18px}.triangle-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.triangle-panel>.eyebrow,.triangle-panel>h2,.triangle-panel>p{grid-column:1}.triangle-visual{grid-column:2;grid-row:1/7;margin-top:22px}.triangle-labels{margin-bottom:0}.triangle-visual svg{height:145px}.batch-progress-label{margin-top:15px}.system-strip{grid-template-columns:repeat(3,1fr);row-gap:17px;padding:16px 5px}.system-strip>div{padding:0 10px}.system-strip>div:nth-child(3){border-right:0}.system-strip strong{font-size:9px}.system-strip span{font-size:6px}.settings-grid{grid-template-columns:1fr}.control-panel{padding:23px}.control-panel>p{font-size:11px}.token-input input{padding-right:100px}.token-input>span{display:block}.calibration-grid{gap:20px;grid-template-columns:1fr}.calibration-step:first-child{border-bottom:1px solid var(--line);padding-bottom:20px}.page-footer{align-items:flex-start;font-size:7px}.page-footer strong{font-size:9px;white-space:nowrap}.toast{left:50%;width:calc(100% - 36px);max-width:calc(100% - 36px);bottom:16px}.demo-banner{align-items:flex-start}.demo-banner .text-button{min-width:100px}.demo-tools>span{width:100%;margin-bottom:4px}}@media(max-width:420px){main{padding:22px 13px}.session-hero{grid-template-columns:1fr}.weight-feature{border-left:0;border-top:1px solid #d9e0c7;min-height:150px;padding:19px 22px}.weight-number{margin:8px 0 10px}.weight-number>span{font-size:51px}.weight-bottom{flex-direction:row;gap:15px;align-items:center}.session-main h2{font-size:28px}.session-main>p{font-size:10px}.session-hero .bean-art{right:10px;bottom:-15px}.hero-foot{font-size:8px}.permission{font-size:7px}.session-main{padding:20px 21px}.metric-card{padding:15px}.metric-top{font-size:7px}.metric-value{font-size:28px}.triangle-panel{column-gap:16px}.triangle-panel h2{font-size:17px}.triangle-visual svg{height:130px}.formula{font-size:7px}.triangle-labels{font-size:5px}.triangle-labels strong{font-size:14px}.form-grid{gap:9px}.panel{padding:18px}.panel h2{font-size:17px}.form-footer>span{font-size:8px}.download-link{font-size:8px;padding:6px 7px}.chart-legend{font-size:7px}.chart-legend>span:last-child{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#173e30" />
+    <meta
+      name="description"
+      content="AgriDry local coffee-dryer monitoring and research controls."
+    />
+    <title>AgriDry · Drying workspace</title>
+    <style>
+:root {
+  --paper: #f6f5ef;
+  --white: #fff;
+  --ink: #24382e;
+  --muted: #748075;
+  --green: #224d38;
+  --lime: #e6edce;
+  --line: #e3e6dc;
+  --amber: #9d681f;
+  --red: #9b3830;
+  --radius: 17px;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  display: flex;
+  font-size: 14px;
+  line-height: 1.5;
+}
+button,
+input {
+  font: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+a,
+input {
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #9ba978;
+  outline-offset: 4px;
+}
+[hidden] {
+  display: none !important;
+}
+.sidebar {
+  width: 232px;
+  flex: 0 0 232px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  background: #fdfdf9;
+  border-right: 1px solid var(--line);
+  padding: 35px 23px 24px;
+  z-index: 5;
+}
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 30px;
+  letter-spacing: -1.6px;
+  font-weight: 760;
+}
+.brand-light {
+  font-weight: 400;
+}
+.brand small {
+  display: block;
+  font-size: 6.9px;
+  letter-spacing: 1.4px;
+  font-weight: 650;
+  margin-top: 1px;
+  color: #7d887a;
+}
+.brand-mark {
+  width: 41px;
+  height: 45px;
+  border-radius: 12px;
+  background: var(--green);
+  display: grid;
+  place-items: center;
+}
+.brand-mark svg {
+  width: 32px;
+  fill: none;
+  stroke: #e8eecf;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+.nav-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #99a193;
+  margin: 58px 12px 16px;
+  font-weight: 700;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #758170;
+  padding: 13px 12px;
+  border-radius: 9px;
+  font-weight: 550;
+}
+.nav-item span {
+  font-size: 22px;
+  line-height: 1;
+  width: 23px;
+  text-align: center;
+}
+.nav-item.active,
+.nav-item:hover {
+  background: #eaf0de;
+  color: #24452f;
+}
+.sidebar-note {
+  margin-top: 52px;
+  background: #f2f3e8;
+  border: 1px solid #e7e9da;
+  border-radius: 12px;
+  padding: 17px 15px;
+}
+.sun-icon {
+  display: block;
+  font-size: 31px;
+  color: #8d9a68;
+  margin-bottom: 7px;
+  line-height: 1;
+}
+.sidebar-note strong {
+  font-size: 12px;
+  line-height: 1.7;
+  font-weight: 600;
+}
+.sidebar-note p {
+  color: #8b9381;
+  font-size: 10px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 35px;
+  font-size: 10px;
+  color: #929989;
+}
+.version {
+  display: flex;
+  justify-content: space-between;
+  color: #5a6a54;
+  font-weight: 650;
+}
+.version span {
+  font-size: 9px;
+  color: #9a9f90;
+}
+.sidebar-footer p {
+  line-height: 1.8;
+}
+.sidebar-footer a {
+  font-size: 10px;
+  color: #556e47;
+}
+main {
+  margin-left: 232px;
+  width: calc(100% - 232px);
+  max-width: 1850px;
+  padding: 39px 42px 24px;
+}
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 29px;
+}
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  color: #879079;
+  font-weight: 700;
+}
+.page-header h1 {
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: -1.3px;
+  margin: 8px 0 9px;
+  font-weight: 600;
+}
+.page-header h1 span {
+  color: #91a16a;
+}
+.page-header p {
+  font-size: 12px;
+  color: #8a9183;
+  margin: 0;
+}
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  white-space: nowrap;
+}
+.connection {
+  background: #e9eee1;
+  border: 1px solid #dce4d1;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 10px;
+  color: #527244;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.connection i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6d9255;
+}
+.connection.waiting {
+  color: #8e733a;
+  background: #f4efde;
+  border-color: #e8dfc8;
+}
+.connection.waiting i {
+  background: #af9254;
+}
+.connection.offline {
+  color: var(--red);
+  background: #f8e8e3;
+  border-color: #edcfc4;
+}
+.connection.offline i {
+  background: var(--red);
+}
+.clock {
+  font-size: 10px;
+  color: #92998b;
+}
+.session-hero {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  min-height: 240px;
+  border: 1px solid #dce1cf;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 19px;
+  background: #eff2e5;
+}
+.session-main {
+  padding: 25px 28px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.section-kicker {
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  font-weight: 600;
+  color: #78886a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-dot {
+  width: 5px;
+  height: 5px;
+  background: #7d9759;
+  border-radius: 50%;
+}
+.pill {
+  display: inline-block;
+  background: #ffffff85;
+  border: 1px solid #dce3cf;
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 9px;
+  color: #71805e;
+  white-space: nowrap;
+}
+.session-main h2 {
+  font-size: 30px;
+  line-height: 1.25;
+  letter-spacing: -1px;
+  font-weight: 550;
+  margin: 18px 0 7px;
+}
+.session-main > p {
+  max-width: 550px;
+  color: #7c896d;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 0;
+}
+.session-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 10px 15px;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 21px;
+  min-height: 35px;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.primary {
+  background: var(--green);
+  color: #fff;
+}
+.primary:not(:disabled):hover {
+  background: #173c2a;
+}
+.secondary {
+  background: #fff;
+  border-color: #dce2d2;
+  color: #536a42;
+}
+.quiet {
+  color: #8e6d50;
+  background: transparent;
+  border-color: #d4d9c7;
+}
+.warning {
+  background: #f0d8aa;
+  color: #6c4815;
+  border-color: #dcc394;
+}
+.hero-foot {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 9px;
+  color: #89927b;
+}
+.permission {
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 1px;
+  color: #71825c;
+}
+.permission.armed {
+  color: #ae4a30;
+}
+.weight-feature {
+  position: relative;
+  background: #e4ebd0;
+  padding: 28px 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid #d9e0c7;
+}
+.feature-label {
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  color: #76865b;
+  font-weight: 650;
+  display: flex;
+  justify-content: space-between;
+  z-index: 1;
+}
+.feature-label span {
+  font-size: 18px;
+  color: #93a17a;
+}
+.weight-number {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  z-index: 1;
+  line-height: 1.1;
+  margin: 17px 0 22px;
+}
+.weight-number > span {
+  font-size: 65px;
+  font-weight: 500;
+  letter-spacing: -3px;
+}
+.weight-number small {
+  font-size: 23px;
+  color: #83916a;
+}
+.weight-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  z-index: 1;
+}
+.weight-bottom > span:last-child {
+  font-size: 10px;
+  color: #84916e;
+}
+.bean-art {
+  position: absolute;
+  width: 150px;
+  right: -29px;
+  bottom: 13px;
+  fill: none;
+  stroke: #a2b480;
+  stroke-width: 1.3;
+  opacity: 0.26;
+  transform: rotate(-8deg);
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.metric-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 19px 18px 15px;
+  min-width: 0;
+}
+.metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #838e79;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.metric-icon {
+  font-size: 19px;
+  color: #9eaf83;
+  line-height: 1;
+}
+.metric-value {
+  font-size: 33px;
+  font-weight: 500;
+  letter-spacing: -1px;
+  margin: 13px 0 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.metric-value small {
+  font-size: 12px;
+  color: #a1a897;
+  margin-left: 3px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.metric-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+  font-size: 9px;
+  color: #8b947f;
+  flex-wrap: wrap;
+}
+.metric-detail > span:last-child {
+  color: #5c7648;
+}
+.estimate-label {
+  color: #ae8c51 !important;
+}
+.metric-sub {
+  font-size: 8px;
+  color: #a3aa9a;
+  border-top: 1px solid #f0f1e9;
+  margin-top: 10px;
+  padding-top: 9px;
+  line-height: 1.6;
+}
+.time-value {
+  font-size: 29px;
+}
+.thin-progress {
+  height: 4px;
+  border-radius: 4px;
+  background: #f0f1e9;
+  margin-top: -3px;
+  margin-bottom: 9px;
+  overflow: hidden;
+}
+.thin-progress span {
+  height: 100%;
+  width: 0;
+  display: block;
+  background: #afbc86;
+}
+.process-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 19px;
+  margin-bottom: 20px;
+}
+.panel {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.panel h2 {
+  font-size: 18px;
+  font-weight: 550;
+  letter-spacing: -0.4px;
+  margin: 6px 0 0;
+}
+.download-link {
+  font-size: 9px;
+  color: #748460;
+  border: 1px solid #e5e9df;
+  border-radius: 6px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 23px 0 12px;
+}
+.segmented {
+  background: #f4f5ee;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 7px;
+}
+.segmented button {
+  background: none;
+  border: 0;
+  color: #9ca48f;
+  padding: 6px 11px;
+  font-size: 9px;
+  border-radius: 5px;
+}
+.segmented .selected {
+  background: white;
+  box-shadow: 0 1px 3px #3441250b;
+  color: #5c7146;
+}
+.chart-note {
+  font-size: 8px;
+  color: #a1aa96;
+}
+.chart-wrap {
+  height: 242px;
+  position: relative;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  pointer-events: none;
+  color: #9ca78e;
+  text-align: center;
+  background: #ffffffc9;
+}
+.chart-empty > span {
+  font-size: 45px;
+  line-height: 1;
+  margin-bottom: 8px;
+  color: #b1bca2;
+}
+.chart-empty strong {
+  font-weight: 500;
+  font-size: 12px;
+}
+.chart-empty p {
+  font-size: 9px;
+  color: #b1b8a7;
+  margin-top: 6px;
+}
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 15px;
+  font-size: 8px;
+  color: #8d9980;
+  flex-wrap: wrap;
+}
+.chart-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chart-legend > span:last-child {
+  margin-left: auto;
+  font-size: 7px;
+  color: #afb6a5;
+}
+.legend-dot {
+  width: 5px;
+  height: 5px;
+  background: #647f4b;
+  border-radius: 50%;
+}
+.legend-line {
+  width: 12px;
+  border-top: 1px dashed #bfaa7d;
+}
+.triangle-panel > p {
+  color: #929d85;
+  font-size: 10px;
+  line-height: 1.8;
+  margin: 9px 0 0;
+}
+.triangle-visual {
+  position: relative;
+  margin-top: 39px;
+}
+.triangle-visual svg {
+  display: block;
+  width: 100%;
+  height: 156px;
+  overflow: visible;
+}
+.triangle-visual svg circle {
+  fill: #899f68;
+  stroke: white;
+  stroke-width: 2;
+}
+.triangle-visual svg text {
+  fill: #9aa68b;
+  font:
+    8px Arial,
+    sans-serif;
+  letter-spacing: 1px;
+}
+.triangle-visual svg .triangle-number {
+  fill: #576e42;
+  font-size: 21px;
+  letter-spacing: -0.4px;
+}
+.triangle-top {
+  position: absolute;
+  top: -23px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 8px;
+  color: #919e80;
+}
+.triangle-top strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: #71865b;
+}
+.triangle-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  color: #a1ad93;
+  letter-spacing: 1px;
+  margin: 0 0 22px;
+}
+.triangle-labels span {
+  display: flex;
+  flex-direction: column;
+}
+.triangle-labels span:last-child {
+  text-align: right;
+}
+.triangle-labels strong {
+  font-size: 16px;
+  color: #5b7147;
+  letter-spacing: -0.5px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.batch-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #96a087;
+}
+.batch-progress-label strong {
+  font-weight: 500;
+  color: #67834f;
+}
+.batch-progress {
+  height: 6px;
+  background: #f1f3ea;
+  border-radius: 6px;
+  margin: 7px 0 13px;
+  overflow: hidden;
+}
+.batch-progress > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #829d62;
+  transition: width 0.3s;
+}
+.formula {
+  font-size: 9px;
+  letter-spacing: 0.1px;
+  background: #f6f7f1;
+  border: 1px solid #edf0e5;
+  padding: 9px;
+  text-align: center;
+  color: #97a088;
+  border-radius: 6px;
+}
+.system-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-bottom: 23px;
+  border: 1px solid var(--line);
+  background: #f0f2e8;
+  border-radius: 12px;
+  padding: 18px 8px;
+}
+.system-strip > div {
+  padding: 0 16px;
+  border-right: 1px solid #dfe4d3;
+}
+.system-strip > div:last-child {
+  border: 0;
+}
+.system-strip span {
+  font-size: 7px;
+  letter-spacing: 1.1px;
+  color: #9ba68c;
+  display: block;
+}
+.system-strip strong {
+  font-weight: 500;
+  font-size: 10px;
+  color: #647d50;
+  display: block;
+  margin-top: 6px;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 19px;
+  margin-bottom: 20px;
+}
+.panel-description {
+  font-size: 10px;
+  color: #99a28c;
+  line-height: 1.8;
+  max-width: 660px;
+  margin: 12px 0 22px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+label {
+  font-size: 10px;
+  color: #6e805c;
+  font-weight: 500;
+  display: block;
+}
+label span {
+  display: block;
+  font-size: 8px;
+  font-weight: 400;
+  color: #a6ae9b;
+  margin: 2px 0 7px;
+}
+input {
+  border: 1px solid #e1e6d8;
+  background: #fafbf6;
+  border-radius: 7px;
+  min-width: 0;
+  width: 100%;
+  padding: 10px 11px;
+  color: #536b41;
+  font-size: 12px;
+  min-height: 37px;
+}
+input:disabled {
+  background: #f3f4ed;
+  color: #aab19e;
+  cursor: not-allowed;
+}
+.form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #edf0e5;
+  margin-top: 21px;
+  padding-top: 17px;
+}
+.form-footer > span {
+  font-size: 9px;
+  color: #a1ab93;
+}
+.control-panel {
+  background: #f9faf3;
+}
+.control-panel > p {
+  font-size: 10px;
+  color: #99a48a;
+  line-height: 1.9;
+  margin: 14px 0 19px;
+}
+.control-panel small {
+  font-size: 8px;
+  color: #a8b09c;
+  line-height: 1.8;
+  display: block;
+  margin: 9px 0 8px;
+}
+.control-panel > label {
+  margin-bottom: 6px;
+}
+.token-input {
+  position: relative;
+}
+.token-input input {
+  padding-right: 87px;
+  background: white;
+  font-size: 11px;
+}
+.token-input > span {
+  position: absolute;
+  right: 9px;
+  top: 12px;
+  font-size: 7px;
+  letter-spacing: 0.6px;
+  color: #a6ad99;
+}
+.text-button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: 9px;
+  color: #6b8255;
+  font-weight: 600;
+}
+.input-action {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 7px;
+}
+.input-action input {
+  flex: 1;
+  min-width: 0;
+}
+.input-action button {
+  flex: 0 0 auto;
+}
+.live-setpoint {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.continue-panel {
+  margin-top: 12px;
+}
+.calibration-panel {
+  margin-bottom: 20px;
+}
+.calibration-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.calibration-step {
+  display: flex;
+  gap: 15px;
+  padding-top: 3px;
+}
+.step-number {
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  background: #f0f3e7;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  color: #8da46e;
+}
+.calibration-step strong,
+.calibration-step label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #68814f;
+}
+.calibration-step p {
+  color: #a1ab92;
+  font-size: 9px;
+  margin: 5px 0 11px;
+}
+.calibration-step > div {
+  flex: 1;
+}
+.calibration-step form {
+  margin: 0;
+}
+.small-note {
+  font-size: 9px;
+  color: #a59674;
+  background: #f7f4e9;
+  border-radius: 5px;
+  padding: 8px 12px;
+  margin: 20px 0 0;
+}
+.page-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-top: 9px;
+  color: #afb6a3;
+  font-size: 8px;
+}
+.page-footer strong {
+  font-weight: 500;
+  font-size: 10px;
+  color: #8d9c7b;
+}
+.page-footer span {
+  text-align: right;
+  max-width: 650px;
+}
+.alert,
+.demo-banner {
+  font-size: 11px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: #faf1da;
+  border: 1px solid #eaddb8;
+  color: #967532;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  line-height: 1.7;
+}
+.fault-alert {
+  display: block;
+  background: #faeae5;
+  border-color: #ebc9bd;
+  color: #9b4e3c;
+}
+.fault-alert strong {
+  display: block;
+}
+.fault-alert span {
+  font-size: 10px;
+}
+.demo-banner {
+  background: #eef2e3;
+  border-color: #dde4cf;
+  color: #7e8f64;
+  font-size: 9px;
+}
+.demo-banner strong {
+  color: #657c4d;
+}
+.demo-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 1px dashed #d8dfca;
+  border-radius: 9px;
+  padding: 14px;
+  margin: 0 0 18px;
+}
+.demo-tools > span {
+  font-size: 7px;
+  letter-spacing: 0.8px;
+  color: #9ca98a;
+  margin-right: auto;
+}
+.demo-tools button {
+  border: 1px solid #dde4d1;
+  background: #fafbf7;
+  color: #81916d;
+  font-size: 8px;
+  padding: 6px 9px;
+  border-radius: 5px;
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: calc(50% + 90px);
+  transform: translateX(-50%);
+  background: #284733;
+  color: #fff;
+  padding: 13px 20px;
+  font-size: 12px;
+  border-radius: 10px;
+  box-shadow: 0 9px 30px #24342b22;
+  z-index: 20;
+  max-width: 600px;
+  width: max-content;
+  max-width: min(620px, 85vw);
+}
+.toast.error {
+  background: #944f3c;
+}
+.cached .metric-value,
+.cached .weight-number {
+  opacity: 0.45;
+}
+@media (min-width: 1550px) {
+  main {
+    padding: 45px 55px;
+  }
+  .session-hero {
+    min-height: 265px;
+  }
+  .session-main {
+    padding: 28px 33px;
+  }
+  .weight-feature {
+    padding: 30px 35px;
+  }
+  .chart-wrap {
+    height: 285px;
+  }
+  .triangle-visual svg {
+    height: 188px;
+  }
+  .metric-card {
+    padding: 23px;
+  }
+  .metric-top {
+    font-size: 9px;
+  }
+  .metric-sub {
+    font-size: 9px;
+  }
+  .panel {
+    padding: 28px;
+  }
+}
+@media (max-width: 1230px) {
+  .sidebar {
+    width: 196px;
+    flex-basis: 196px;
+    padding: 30px 17px;
+  }
+  .brand {
+    font-size: 27px;
+  }
+  .brand small {
+    font-size: 6px;
+  }
+  .brand-mark {
+    width: 35px;
+    height: 39px;
+  }
+  main {
+    margin-left: 196px;
+    width: calc(100% - 196px);
+    padding: 28px 25px;
+  }
+  .metric-top {
+    font-size: 7px;
+    letter-spacing: 0.6px;
+  }
+  .metric-value {
+    font-size: 28px;
+  }
+  .metric-card {
+    padding: 15px 13px;
+  }
+  .metric-value small {
+    font-size: 10px;
+  }
+  .session-main h2 {
+    font-size: 26px;
+  }
+  .weight-number > span {
+    font-size: 55px;
+  }
+  .panel {
+    padding: 20px;
+  }
+  .panel h2 {
+    font-size: 16px;
+  }
+  .metric-detail {
+    font-size: 8px;
+  }
+  .system-strip > div {
+    padding: 0 11px;
+  }
+  .settings-grid {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .form-grid {
+    gap: 10px;
+  }
+  .page-header h1 {
+    font-size: 30px;
+  }
+  .chart-wrap {
+    height: 220px;
+  }
+  .chart-legend {
+    gap: 8px;
+  }
+  .chart-legend > span:last-child {
+    font-size: 6px;
+  }
+  .triangle-visual svg {
+    height: 145px;
+  }
+  .triangle-visual {
+    margin-top: 34px;
+  }
+  .triangle-labels {
+    margin-bottom: 13px;
+  }
+  .clock {
+    font-size: 9px;
+  }
+}
+@media (max-width: 1000px) {
+  .sidebar {
+    width: 78px;
+    flex-basis: 78px;
+    padding: 28px 12px;
+    align-items: center;
+  }
+  .brand > span:last-child,
+  .nav-label,
+  .nav-item:not(.active),
+  .sidebar-note,
+  .sidebar-footer {
+    display: none;
+  }
+  .brand-mark {
+    width: 39px;
+    height: 43px;
+  }
+  .nav-item {
+    font-size: 0;
+    padding: 12px;
+    margin-top: 40px;
+  }
+  .nav-item span {
+    font-size: 24px;
+  }
+  .nav-item.active {
+    background: #eaf0de;
+  }
+  main {
+    margin-left: 78px;
+    width: calc(100% - 78px);
+    padding: 25px;
+  }
+  .process-grid {
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .metric-grid {
+    gap: 10px;
+  }
+  .session-main {
+    padding: 23px;
+  }
+  .weight-feature {
+    padding: 23px;
+  }
+  .settings-grid {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .panel h2 {
+    font-size: 15px;
+  }
+  .control-panel > p {
+    font-size: 9px;
+  }
+  .token-input input {
+    padding-right: 11px;
+  }
+  .token-input > span {
+    display: none;
+  }
+  .toast {
+    left: calc(50% + 30px);
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 64px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand > span:last-child {
+    display: block;
+    font-size: 23px;
+  }
+  .brand small {
+    font-size: 5px;
+    letter-spacing: 1px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 35px;
+  }
+  .brand-mark svg {
+    width: 26px;
+  }
+  .sidebar nav {
+    display: none;
+  }
+  .sidebar-footer {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+  .sidebar-footer p,
+  .sidebar-footer a {
+    display: none;
+  }
+  .version {
+    gap: 10px;
+  }
+  body {
+    display: block;
+  }
+  main {
+    margin: 0;
+    width: 100%;
+    padding: 25px 18px;
+  }
+  .page-header {
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .page-header h1 {
+    font-size: 27px;
+  }
+  .page-header p {
+    font-size: 10px;
+    max-width: 240px;
+  }
+  .header-right {
+    padding-top: 4px;
+  }
+  .clock {
+    font-size: 8px;
+    max-width: 110px;
+    white-space: normal;
+    text-align: right;
+  }
+  .connection {
+    font-size: 8px;
+    padding: 5px 8px;
+  }
+  .eyebrow {
+    font-size: 7px;
+    letter-spacing: 1.2px;
+  }
+  .session-hero {
+    grid-template-columns: 1.3fr 1fr;
+    min-height: 240px;
+  }
+  .session-main {
+    padding: 19px 17px;
+  }
+  .session-main h2 {
+    font-size: 23px;
+    margin-top: 14px;
+  }
+  .session-main > p {
+    font-size: 9px;
+  }
+  .hero-top {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .section-kicker {
+    font-size: 7px;
+  }
+  .pill {
+    font-size: 7px;
+    padding: 3px 6px;
+  }
+  .weight-feature {
+    padding: 20px 16px;
+  }
+  .weight-number > span {
+    font-size: 43px;
+    letter-spacing: -2px;
+  }
+  .weight-number small {
+    font-size: 18px;
+  }
+  .feature-label {
+    font-size: 7px;
+    letter-spacing: 0.8px;
+  }
+  .weight-bottom > span:last-child {
+    font-size: 8px;
+  }
+  .hero-foot {
+    font-size: 7px;
+    margin-top: 16px;
+    gap: 6px;
+  }
+  .permission {
+    font-size: 6px;
+  }
+  .button {
+    font-size: 9px;
+    padding: 9px 11px;
+    gap: 10px;
+  }
+  .session-actions {
+    gap: 7px;
+    margin-top: 15px;
+  }
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .metric-card {
+    padding: 17px;
+  }
+  .metric-top {
+    font-size: 8px;
+  }
+  .metric-value {
+    font-size: 32px;
+  }
+  .metric-detail {
+    font-size: 9px;
+  }
+  .process-grid {
+    grid-template-columns: 1fr;
+  }
+  .chart-wrap {
+    height: 250px;
+  }
+  .panel h2 {
+    font-size: 18px;
+  }
+  .triangle-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 30px;
+  }
+  .triangle-panel > .eyebrow,
+  .triangle-panel > h2,
+  .triangle-panel > p {
+    grid-column: 1;
+  }
+  .triangle-visual {
+    grid-column: 2;
+    grid-row: 1/7;
+    margin-top: 22px;
+  }
+  .triangle-labels {
+    margin-bottom: 0;
+  }
+  .triangle-visual svg {
+    height: 145px;
+  }
+  .batch-progress-label {
+    margin-top: 15px;
+  }
+  .system-strip {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 17px;
+    padding: 16px 5px;
+  }
+  .system-strip > div {
+    padding: 0 10px;
+  }
+  .system-strip > div:nth-child(3) {
+    border-right: 0;
+  }
+  .system-strip strong {
+    font-size: 9px;
+  }
+  .system-strip span {
+    font-size: 6px;
+  }
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+  .control-panel {
+    padding: 23px;
+  }
+  .control-panel > p {
+    font-size: 11px;
+  }
+  .token-input input {
+    padding-right: 100px;
+  }
+  .token-input > span {
+    display: block;
+  }
+  .calibration-grid {
+    gap: 20px;
+    grid-template-columns: 1fr;
+  }
+  .calibration-step:first-child {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+  }
+  .page-footer {
+    align-items: flex-start;
+    font-size: 7px;
+  }
+  .page-footer strong {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .toast {
+    left: 50%;
+    width: calc(100% - 36px);
+    max-width: calc(100% - 36px);
+    bottom: 16px;
+  }
+  .demo-banner {
+    align-items: flex-start;
+  }
+  .demo-banner .text-button {
+    min-width: 100px;
+  }
+  .demo-tools > span {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 420px) {
+  main {
+    padding: 22px 13px;
+  }
+  .session-hero {
+    grid-template-columns: 1fr;
+  }
+  .weight-feature {
+    border-left: 0;
+    border-top: 1px solid #d9e0c7;
+    min-height: 150px;
+    padding: 19px 22px;
+  }
+  .weight-number {
+    margin: 8px 0 10px;
+  }
+  .weight-number > span {
+    font-size: 51px;
+  }
+  .weight-bottom {
+    flex-direction: row;
+    gap: 15px;
+    align-items: center;
+  }
+  .session-main h2 {
+    font-size: 28px;
+  }
+  .session-main > p {
+    font-size: 10px;
+  }
+  .session-hero .bean-art {
+    right: 10px;
+    bottom: -15px;
+  }
+  .hero-foot {
+    font-size: 8px;
+  }
+  .permission {
+    font-size: 7px;
+  }
+  .session-main {
+    padding: 20px 21px;
+  }
+  .metric-card {
+    padding: 15px;
+  }
+  .metric-top {
+    font-size: 7px;
+  }
+  .metric-value {
+    font-size: 28px;
+  }
+  .triangle-panel {
+    column-gap: 16px;
+  }
+  .triangle-panel h2 {
+    font-size: 17px;
+  }
+  .triangle-visual svg {
+    height: 130px;
+  }
+  .formula {
+    font-size: 7px;
+  }
+  .triangle-labels {
+    font-size: 5px;
+  }
+  .triangle-labels strong {
+    font-size: 14px;
+  }
+  .form-grid {
+    gap: 9px;
+  }
+  .panel {
+    padding: 18px;
+  }
+  .panel h2 {
+    font-size: 17px;
+  }
+  .form-footer > span {
+    font-size: 8px;
+  }
+  .download-link {
+    font-size: 8px;
+    padding: 6px 7px;
+  }
+  .chart-legend {
+    font-size: 7px;
+  }
+  .chart-legend > span:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 
 </style>
-  <script defer>
+    <script>
 document.addEventListener('DOMContentLoaded', () => {
 /* AgriDry local UI. No external services, analytics, credentials, or actuator permission here. */
-'use strict';
+"use strict";
 (() => {
-  const $ = id => document.getElementById(id);
-  const states = new Set(['setup', 'drying', 'paused', 'target_reached', 'finished', 'fault']);
-  let status = null, online = false, busy = false, polling = false, historyBusy = false;
-  let history = [], chart = 'weight', recipeDirty = false, temperatureDirty = false, toastTimer;
-  const finite = value => typeof value === 'number' && Number.isFinite(value);
-  const fmt = (value, digits = 1) => finite(value) ? value.toLocaleString(undefined, {minimumFractionDigits: digits, maximumFractionDigits: digits}) : '—';
-  const duration = seconds => finite(seconds) ? `${Math.floor(seconds / 3600)}h ${String(Math.floor(seconds % 3600 / 60)).padStart(2, '0')}m` : '—';
-  const text = (id, value) => { $(id).textContent = value; };
-  const token = () => $('controlToken').value.trim();
+  const $ = (id) => document.getElementById(id);
+  const states = new Set([
+    "setup",
+    "drying",
+    "paused",
+    "target_reached",
+    "finished",
+    "fault",
+  ]);
+  let status = null,
+    online = false,
+    busy = false,
+    polling = false,
+    historyBusy = false;
+  let history = [],
+    chart = "weight",
+    recipeDirty = false,
+    temperatureDirty = false,
+    toastTimer;
+  const finite = (value) => typeof value === "number" && Number.isFinite(value);
+  const fmt = (value, digits = 1) =>
+    finite(value)
+      ? value.toLocaleString(undefined, {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        })
+      : "—";
+  const duration = (seconds) =>
+    finite(seconds)
+      ? `${Math.floor(seconds / 3600)}h ${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}m`
+      : "—";
+  const text = (id, value) => {
+    $(id).textContent = value;
+  };
+  const token = () => $("controlToken").value.trim();
   const hasToken = () => /^[a-f0-9]{32}$/i.test(token());
   const canControl = () => online && !busy && hasToken();
   function toast(message, error = false) {
-    clearTimeout(toastTimer); text('toast', message); $('toast').classList.toggle('error', error); $('toast').hidden = false;
-    toastTimer = setTimeout(() => { $('toast').hidden = true; }, error ? 9000 : 5000);
+    clearTimeout(toastTimer);
+    text("toast", message);
+    $("toast").classList.toggle("error", error);
+    $("toast").hidden = false;
+    toastTimer = setTimeout(
+      () => {
+        $("toast").hidden = true;
+      },
+      error ? 9000 : 5000,
+    );
   }
   async function request(path, options = {}) {
-    const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 7000);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
     try {
-      const response = await fetch(path, {...options, signal: controller.signal, credentials: 'omit', cache: 'no-store'});
+      const response = await fetch(path, {
+        ...options,
+        signal: controller.signal,
+        credentials: "omit",
+        cache: "no-store",
+      });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || `Device returned HTTP ${response.status}.`);
+      if (!response.ok)
+        throw new Error(
+          data.message || `Device returned HTTP ${response.status}.`,
+        );
       return data;
-    } finally { clearTimeout(timeout); }
+    } finally {
+      clearTimeout(timeout);
+    }
   }
   function gates() {
     if (!status) return;
-    const phase = status.state, ready = status.safety.ready, permitted = canControl();
-    const show = {start: phase === 'setup', pause: phase === 'drying', resume: phase === 'paused',
-      finish: ['drying', 'paused', 'target_reached'].includes(phase), reset_fault: phase === 'fault', new_batch: phase === 'finished', silence: status.alarm};
+    const phase = status.state,
+      ready = status.safety.ready,
+      permitted = canControl();
+    const show = {
+      start: phase === "setup",
+      pause: phase === "drying",
+      resume: phase === "paused",
+      finish: ["drying", "paused", "target_reached"].includes(phase),
+      reset_fault: phase === "fault",
+      new_batch: phase === "finished",
+      silence: status.alarm,
+    };
     for (const [id, visible] of Object.entries(show)) {
-      $(id).hidden = !visible; $(id).disabled = !permitted || (['start', 'resume', 'reset_fault'].includes(id) && !ready);
+      $(id).hidden = !visible;
+      $(id).disabled =
+        !permitted ||
+        (["start", "resume", "reset_fault"].includes(id) && !ready);
     }
-    $('saveRecipe').disabled = !permitted || phase !== 'setup';
-    for (const id of ['initialMoisture', 'finalMoisture', 'setpoint']) $(id).disabled = phase !== 'setup' || busy;
-    const physicalCalibration = status.profile === 'hardware' && phase === 'setup';
-    $('tare').disabled = !permitted || !physicalCalibration || !status.scale.connected;
-    $('calibrate').disabled = !permitted || !physicalCalibration || !status.scale.connected;
-    $('referenceMass').disabled = !physicalCalibration || busy;
-    $('simulationCalibration').hidden = status.profile === 'hardware';
-    $('setClock').disabled = !permitted;
-    $('liveSetpoint').disabled = !permitted;
-    $('saveTemperature').disabled = !permitted;
-    $('temperatureForm').hidden = !['drying', 'paused'].includes(phase);
-    $('continuePanel').hidden = phase !== 'target_reached';
-    $('continueButton').disabled = !permitted || !ready || status.batch.final_moisture_pct <= 5;
-    for (const button of document.querySelectorAll('[data-demo]')) button.disabled = !permitted;
-    text('tokenBadge', hasToken() ? 'TOKEN ENTERED' : 'READ ONLY');
+    $("saveRecipe").disabled = !permitted || phase !== "setup";
+    for (const id of ["initialMoisture", "finalMoisture", "setpoint"])
+      $(id).disabled = phase !== "setup" || busy;
+    const physicalCalibration =
+      status.profile === "hardware" && phase === "setup";
+    $("tare").disabled =
+      !permitted || !physicalCalibration || !status.scale.connected;
+    $("calibrate").disabled =
+      !permitted || !physicalCalibration || !status.scale.connected;
+    $("referenceMass").disabled = !physicalCalibration || busy;
+    $("simulationCalibration").hidden = status.profile === "hardware";
+    $("setClock").disabled = !permitted;
+    $("liveSetpoint").disabled = !permitted;
+    $("saveTemperature").disabled = !permitted;
+    $("temperatureForm").hidden = !["drying", "paused"].includes(phase);
+    $("continuePanel").hidden = phase !== "target_reached";
+    $("continueButton").disabled =
+      !permitted || !ready || status.batch.final_moisture_pct <= 5;
+    for (const button of document.querySelectorAll("[data-demo]"))
+      button.disabled = !permitted;
+    text("tokenBadge", hasToken() ? "TOKEN ENTERED" : "READ ONLY");
   }
   function render(next) {
-    const previous = status; status = next;
-    const e = next.environment, w = next.scale, b = next.batch, a = next.actuators;
+    const previous = status;
+    status = next;
+    document.body.dataset.phase = next.state;
+    document.body.dataset.profile = next.profile;
+    const e = next.environment,
+      w = next.scale,
+      b = next.batch,
+      a = next.actuators;
     const headings = {
-      setup: next.safety.ready ? 'Ready when you are.' : 'Getting our bearings.', drying: 'A little closer, every cycle.',
-      paused: 'A moment to pause.', target_reached: 'The model target is reached.', finished: 'Session carefully closed.', fault: 'Let’s make this safe.'
+      setup: next.safety.ready
+        ? "Ready when you are."
+        : "Getting our bearings.",
+      drying: "A little closer, every cycle.",
+      paused: "A moment to pause.",
+      target_reached: "The model target is reached.",
+      finished: "Session carefully closed.",
+      fault: "Let’s make this safe.",
     };
     const descriptions = {
-      setup: 'Check the initial moisture, load the cabinet, close the door, and wait for a stable scale. Start locks the batch’s starting mass.',
-      drying: 'Tracking air conditions and mass loss. The target needs 60 continuous seconds of stable weight and a closed door.',
-      paused: `Heating is paused (${next.pause_reason.replaceAll('_', ' ')}). Closing the door or clearing a fault does not resume heating; inspect conditions, then resume deliberately.`,
-      target_reached: 'Heating is off. This is a model-based weight target, not a moisture certification. Verify the product; finish or choose a lower target.',
-      finished: 'Heating is off. Export your process log before preparing a new batch. “Finished” is an operator action, not a food-safety result.',
-      fault: `Latched fault: ${next.fault.replaceAll('_', ' ')}. Resolve the cause and cool the chamber to at most 53 °C before resetting. Heating never resumes automatically.`
+      setup:
+        "Check the initial moisture, load the cabinet, close the door, and wait for a stable scale. Start locks the batch’s starting mass.",
+      drying:
+        "Tracking air conditions and mass loss. The target needs 60 continuous seconds of stable weight and a closed door.",
+      paused: `Heating is paused (${next.pause_reason.replaceAll("_", " ")}). Closing the door or clearing a fault does not resume heating; inspect conditions, then resume deliberately.`,
+      target_reached:
+        "Heating is off. This is a model-based weight target, not a moisture certification. Verify the product; finish or choose a lower target.",
+      finished:
+        "Heating is off. Export your process log before preparing a new batch. “Finished” is an operator action, not a food-safety result.",
+      fault: `Latched fault: ${next.fault.replaceAll("_", " ")}. Resolve the cause and cool the chamber to at most 53 °C before resetting. Heating never resumes automatically.`,
     };
-    text('sessionHeading', headings[next.state]); text('sessionDescription', descriptions[next.state]);
-    text('profileBadge', next.profile === 'hardware' ? 'HARDWARE PROFILE' : 'SIMULATED READINGS');
-    text('permission', a.outputs_enabled ? 'ACTUATOR COMMANDS ENABLED — USE CAUTION' : 'DISARMED · PHYSICAL OUTPUTS OFF');
-    $('permission').classList.toggle('armed', a.outputs_enabled);
-    text('readiness', next.safety.ready ? 'Fresh instruments · door closed · scale stable' : 'Check instruments, calibration, scale and interlocks');
-    text('weight', fmt(w.grams)); text('startWeight', finite(b.start_weight_g) ? `Start locked at ${fmt(b.start_weight_g)} g` : 'Start weight not locked');
-    text('scaleBadge', w.overload ? 'OVERLOAD' : (!w.connected ? 'Scale offline' : (!w.calibrated ? 'Calibration needed' : (w.stable ? '● Stable reading' : 'Settling…'))));
-    text('insideTemp', fmt(e.inside_c)); text('insideHumidity', `RH ${fmt(e.inside_rh_pct, 0)} %`);
-    text('outsideLabel', `Outside ${fmt(e.outside_c)} °C · ${fmt(e.outside_rh_pct, 0)} % RH`);
-    text('setpointLabel', `Setpoint ${fmt(b.setpoint_c, 0)} °C`); text('moisture', fmt(b.estimated_moisture_pct)); text('moistureGoal', `Target ${fmt(b.final_moisture_pct)} %`);
-    text('activeTime', duration(next.active_seconds)); text('eta', duration(b.eta_seconds));
-    text('etaSource', next.state === 'drying' ? (b.eta_measured ? 'Rolling mass-loss regression; forecast only.' : (b.eta_source === 'insufficient_loss' ? 'Not enough recent mass loss for a useful forecast.' : 'Initial 1.5% mass/hour assumption; forecast only.')) : 'Forecast available while actively drying.');
-    text('heaterApplied', fmt(a.heater_applied_pct, 0)); text('heaterRequest', `Requested ${fmt(a.heater_requested_pct, 0)} %`);
-    text('heatPermission', a.heater_permitted ? 'Permitted' : 'Disabled'); $('heaterBar').style.width = `${Math.max(0, Math.min(100, a.heater_applied_pct || 0))}%`;
-    text('triangleIM', `${fmt(b.initial_moisture_pct)}%`); text('triangleStart', `${fmt(b.start_weight_g, 0)} g`); text('triangleTarget', `${fmt(b.target_weight_g)} g`); text('triangleDryMatter', `${fmt(b.dry_matter_g, 0)} g`);
-    const progress = finite(b.progress_pct) ? Math.max(0, Math.min(100, b.progress_pct)) : 0;
-    text('progressLabel', `${progress.toFixed(0)}%`); $('progressBar').style.width = `${progress}%`; $('progressTrack').setAttribute('aria-valuenow', progress.toFixed(0));
-    text('doorStatus', next.safety.io_healthy ? (next.safety.door_closed ? '● Closed' : '○ Open · heat inhibited') : 'I/O unavailable');
-    text('fanStatus', a.outputs_enabled ? (a.fan1_applied ? 'ON command' : 'OFF command') : (a.fan1_requested ? 'Requested · disarmed' : 'Disarmed'));
-    text('airflowStatus', a.airflow_proven ? 'Switch asserted*' : 'Not proven');
-    text('storageStatus', `${next.storage.records}/${next.storage.capacity} · ${next.storage.mode === 'eeprom' ? 'EEPROM' : 'RAM only'}${next.storage.damaged_records ? ' · damaged entries' : ''}`);
-    text('historyLabel', `${next.storage.records}/${next.storage.capacity} entries · ${next.storage.interval_seconds / 60} min sampling · ${next.storage.mode === 'eeprom' ? 'persistent' : 'volatile'}`);
-    text('calibrationBadge', w.calibrated ? 'Scale calibrated' : 'Calibration required');
-    text('clock', finite(next.utc) ? `${new Date(next.utc * 1000).toLocaleString(undefined, {month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'UTC'})} UTC` : 'UTC unavailable · uptime only');
-    $('faultBanner').hidden = next.state !== 'fault'; text('faultTitle', `Safety fault · ${next.fault.replaceAll('_', ' ')}`);
-    $('demoBanner').hidden = next.profile !== 'desktop_demo'; $('demoTools').hidden = next.profile !== 'desktop_demo';
-    if (!recipeDirty) { $('initialMoisture').value = b.initial_moisture_pct; $('finalMoisture').value = b.final_moisture_pct; $('setpoint').value = b.setpoint_c; }
-    if (!temperatureDirty) $('liveSetpoint').value = b.setpoint_c;
-    if (next.state === 'target_reached' && previous?.state !== 'target_reached') $('continueMoisture').value = Math.max(5, b.final_moisture_pct - 1).toFixed(1);
-    $('continueMoisture').max = (b.final_moisture_pct - 0.1).toFixed(1);
+    text("sessionHeading", headings[next.state]);
+    text("sessionDescription", descriptions[next.state]);
+    text(
+      "profileBadge",
+      next.profile === "hardware" ? "HARDWARE PROFILE" : "SIMULATED READINGS",
+    );
+    text(
+      "permission",
+      a.outputs_enabled
+        ? "ACTUATOR COMMANDS ENABLED — USE CAUTION"
+        : "DISARMED · PHYSICAL OUTPUTS OFF",
+    );
+    $("permission").classList.toggle("armed", a.outputs_enabled);
+    text(
+      "readiness",
+      next.safety.ready
+        ? "Fresh instruments · door closed · scale stable"
+        : "Check instruments, calibration, scale and interlocks",
+    );
+    text("weight", fmt(w.grams));
+    text(
+      "startWeight",
+      finite(b.start_weight_g)
+        ? `Start locked at ${fmt(b.start_weight_g)} g`
+        : "Start weight not locked",
+    );
+    text(
+      "scaleBadge",
+      w.overload
+        ? "OVERLOAD"
+        : !w.connected
+          ? "Scale offline"
+          : !w.calibrated
+            ? "Calibration needed"
+            : w.stable
+              ? "● Stable reading"
+              : "Settling…",
+    );
+    text("insideTemp", fmt(e.inside_c));
+    text("insideHumidity", `RH ${fmt(e.inside_rh_pct, 0)} %`);
+    text(
+      "outsideLabel",
+      `Outside ${fmt(e.outside_c)} °C · ${fmt(e.outside_rh_pct, 0)} % RH`,
+    );
+    text("setpointLabel", `Setpoint ${fmt(b.setpoint_c, 0)} °C`);
+    text("moisture", fmt(b.estimated_moisture_pct));
+    text("moistureGoal", `Target ${fmt(b.final_moisture_pct)} %`);
+    text("activeTime", duration(next.active_seconds));
+    text("eta", duration(b.eta_seconds));
+    text(
+      "etaSource",
+      next.state === "drying"
+        ? b.eta_measured
+          ? "Rolling mass-loss regression; forecast only."
+          : b.eta_source === "insufficient_loss"
+            ? "Not enough recent mass loss for a useful forecast."
+            : "Initial 1.5% mass/hour assumption; forecast only."
+        : "Forecast available while actively drying.",
+    );
+    text("heaterApplied", fmt(a.heater_applied_pct, 0));
+    text("heaterRequest", `Requested ${fmt(a.heater_requested_pct, 0)} %`);
+    text("heatPermission", a.heater_permitted ? "Permitted" : "Disabled");
+    $("heaterBar").style.width =
+      `${Math.max(0, Math.min(100, a.heater_applied_pct || 0))}%`;
+    text("triangleIM", `${fmt(b.initial_moisture_pct)}%`);
+    text("triangleStart", `${fmt(b.start_weight_g, 0)} g`);
+    text("triangleTarget", `${fmt(b.target_weight_g)} g`);
+    text("triangleDryMatter", `${fmt(b.dry_matter_g, 0)} g`);
+    const progress = finite(b.progress_pct)
+      ? Math.max(0, Math.min(100, b.progress_pct))
+      : 0;
+    text("progressLabel", `${progress.toFixed(0)}%`);
+    $("progressBar").style.width = `${progress}%`;
+    $("progressTrack").setAttribute("aria-valuenow", progress.toFixed(0));
+    text(
+      "doorStatus",
+      next.safety.io_healthy
+        ? next.safety.door_closed
+          ? "● Closed"
+          : "○ Open · heat inhibited"
+        : "I/O unavailable",
+    );
+    text(
+      "fanStatus",
+      a.outputs_enabled
+        ? a.fan1_applied
+          ? "ON command"
+          : "OFF command"
+        : a.fan1_requested
+          ? "Requested · disarmed"
+          : "Disarmed",
+    );
+    text("airflowStatus", a.airflow_proven ? "Switch asserted*" : "Not proven");
+    text(
+      "storageStatus",
+      `${next.storage.records}/${next.storage.capacity} · ${next.storage.mode === "eeprom" ? "EEPROM" : "RAM only"}${next.storage.damaged_records ? " · damaged entries" : ""}`,
+    );
+    text(
+      "historyLabel",
+      `${next.storage.records}/${next.storage.capacity} entries · ${next.storage.interval_seconds / 60} min sampling · ${next.storage.mode === "eeprom" ? "persistent" : "volatile"}`,
+    );
+    text(
+      "calibrationBadge",
+      w.calibrated ? "Scale calibrated" : "Calibration required",
+    );
+    text(
+      "clock",
+      finite(next.utc)
+        ? `${new Date(next.utc * 1000).toLocaleString(undefined, { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`
+        : "UTC unavailable · uptime only",
+    );
+    $("faultBanner").hidden = next.state !== "fault";
+    text("faultTitle", `Safety fault · ${next.fault.replaceAll("_", " ")}`);
+    $("demoBanner").hidden = next.profile !== "desktop_demo";
+    $("demoTools").hidden = next.profile !== "desktop_demo";
+    if (!recipeDirty) {
+      $("initialMoisture").value = b.initial_moisture_pct;
+      $("finalMoisture").value = b.final_moisture_pct;
+      $("setpoint").value = b.setpoint_c;
+    }
+    if (!temperatureDirty) $("liveSetpoint").value = b.setpoint_c;
+    if (next.state === "target_reached" && previous?.state !== "target_reached")
+      $("continueMoisture").value = Math.max(
+        5,
+        b.final_moisture_pct - 1,
+      ).toFixed(1);
+    $("continueMoisture").max = (b.final_moisture_pct - 0.1).toFixed(1);
     if (!finite(b.start_weight_g)) history = [];
-    text('chartNote', b.confirming_target ? 'Confirming stable target · 60 seconds' : (finite(b.start_weight_g) ? 'Active drying time · not wall-clock time' : 'Awaiting a batch'));
-    gates(); drawChart();
+    text(
+      "chartNote",
+      b.confirming_target
+        ? "Confirming stable target · 60 seconds"
+        : finite(b.start_weight_g)
+          ? "Active drying time · not wall-clock time"
+          : "Awaiting a batch",
+    );
+    gates();
+    drawChart();
   }
   async function poll() {
-    if (polling || document.hidden) return; polling = true;
+    if (polling || document.hidden) return;
+    polling = true;
     try {
-      const next = await request('/api/status');
-      if (next.schema !== 2 || next.project !== 'AgriDry' || !states.has(next.state) || !next.batch || !next.environment || !next.safety || !next.scale || !next.actuators || !next.storage) throw new Error('Incompatible device status.');
-      online = true; $('connection').className = 'connection'; $('connection').innerHTML = '<i></i> Local connection';
-      $('offlineBanner').hidden = true; document.body.classList.remove('cached'); render(next);
+      const next = await request("/api/status");
+      if (
+        next.schema !== 2 ||
+        next.project !== "AgriDry" ||
+        !states.has(next.state) ||
+        !next.batch ||
+        !next.environment ||
+        !next.safety ||
+        !next.scale ||
+        !next.actuators ||
+        !next.storage
+      )
+        throw new Error("Incompatible device status.");
+      online = true;
+      $("connection").className = "connection";
+      $("connection").innerHTML = "<i></i> Local connection";
+      $("offlineBanner").hidden = true;
+      document.body.classList.remove("cached");
+      render(next);
     } catch (_) {
-      online = false; $('connection').className = 'connection offline'; $('connection').innerHTML = '<i></i> Disconnected';
-      $('offlineBanner').hidden = false; document.body.classList.add('cached'); gates();
-    } finally { polling = false; }
+      online = false;
+      $("connection").className = "connection offline";
+      $("connection").innerHTML = "<i></i> Disconnected";
+      $("offlineBanner").hidden = false;
+      document.body.classList.add("cached");
+      gates();
+    } finally {
+      polling = false;
+    }
   }
   async function loadHistory() {
-    if (historyBusy || document.hidden) return; historyBusy = true;
-    try { const result = await request('/api/history'); if (Array.isArray(result.records)) { history = result.records.slice(-64); drawChart(); } } catch (_) { /* Connection status is handled by poll(). */ }
-    finally { historyBusy = false; }
+    if (historyBusy || document.hidden) return;
+    historyBusy = true;
+    try {
+      const result = await request("/api/history");
+      if (Array.isArray(result.records)) {
+        history = result.records.slice(-64);
+        drawChart();
+      }
+    } catch (_) {
+      /* Connection status is handled by poll(). */
+    } finally {
+      historyBusy = false;
+    }
   }
   async function action(name, args = []) {
-    if (!canControl()) { toast('Enter the per-boot control token and check the connection.', true); return; }
-    if (name === 'finish' && !confirm('Finish this session? This does not prove that the coffee is dry or safe for storage.')) return;
-    if (name === 'new_batch' && !confirm('Download the CSV first. Preparing a new batch clears the current process log. Continue?')) return;
-    if (name === 'tare' && !confirm('Is the cabinet EMPTY and actuator power disconnected? Tare changes the scale baseline.')) return;
-    busy = true; gates();
+    if (!canControl()) {
+      toast("Enter the per-boot control token and check the connection.", true);
+      return;
+    }
+    if (
+      name === "finish" &&
+      !confirm(
+        "Finish this session? This does not prove that the coffee is dry or safe for storage.",
+      )
+    )
+      return;
+    if (
+      name === "new_batch" &&
+      !confirm(
+        "Download the CSV first. Preparing a new batch clears the current process log. Continue?",
+      )
+    )
+      return;
+    if (
+      name === "tare" &&
+      !confirm(
+        "Is the cabinet EMPTY and actuator power disconnected? Tare changes the scale baseline.",
+      )
+    )
+      return;
+    busy = true;
+    gates();
     try {
-      const form = new URLSearchParams({action:name}); args.forEach((value, i) => form.set(['a','b','c'][i], String(value)));
-      const result = await request('/api/action', {method:'POST', headers:{'X-AgriDry-Token':token()}, body:form});
-      if (!result.accepted) throw new Error(result.message || 'Action rejected.');
-      if (name === 'configure') recipeDirty = false;
-      if (name === 'temperature') temperatureDirty = false;
-      toast(result.message || 'Action accepted.');
-    } catch (error) { toast(error.message, true); }
-    finally { busy = false; await poll(); await loadHistory(); gates(); }
+      const form = new URLSearchParams({ action: name });
+      args.forEach((value, i) => form.set(["a", "b", "c"][i], String(value)));
+      const result = await request("/api/action", {
+        method: "POST",
+        headers: { "X-AgriDry-Token": token() },
+        body: form,
+      });
+      if (!result.accepted)
+        throw new Error(result.message || "Action rejected.");
+      if (name === "configure") recipeDirty = false;
+      if (name === "temperature") temperatureDirty = false;
+      toast(result.message || "Action accepted.");
+    } catch (error) {
+      toast(error.message, true);
+    } finally {
+      busy = false;
+      await poll();
+      await loadHistory();
+      gates();
+    }
   }
   function drawChart() {
-    const canvas = $('trendChart'), context = canvas.getContext('2d'); if (!context) return;
-    const rect = canvas.getBoundingClientRect(), ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(rect.width * ratio)); canvas.height = Math.max(1, Math.round(rect.height * ratio));
-    context.scale(ratio, ratio); const width = rect.width, height = rect.height;
-    const rows = history.filter(row => Array.isArray(row) && row.length >= 8 && finite(row[0]));
-    if (status && finite(status.batch.start_weight_g)) rows.push([status.active_seconds, status.scale.grams, status.environment.inside_c, status.environment.outside_c, null, status.utc, status.state, status.environment.fresh]);
-    const column = chart === 'weight' ? 1 : 2, data = rows.filter(row => row[7] && finite(row[column]));
-    $('chartEmpty').hidden = data.length > 0; text('legendPrimary', chart === 'weight' ? 'Product mass' : 'Chamber / outside air');
-    const target = status ? (chart === 'weight' ? status.batch.target_weight_g : status.batch.setpoint_c) : null;
-    const values = data.map(row => row[column]); if (finite(target)) values.push(target);
-    if (chart === 'temperature') rows.forEach(row => { if (row[7] && finite(row[3])) values.push(row[3]); });
-    let low = values.length ? Math.min(...values) : 0, high = values.length ? Math.max(...values) : 100;
-    const padding = Math.max((high - low) * 0.18, chart === 'weight' ? 20 : 3); low = Math.max(0, low - padding); high += padding;
-    const left = 43, right = width - 13, top = 18, bottom = height - 28;
-    const maxTime = Math.max(60, ...data.map(row => row[0]));
-    const x = value => left + value / maxTime * (right - left), y = value => bottom - (value - low) / (high - low) * (bottom - top);
-    context.font = '9px Arial'; context.lineWidth = 1;
+    const canvas = $("trendChart"),
+      context = canvas.getContext("2d");
+    if (!context) return;
+    const rect = canvas.getBoundingClientRect(),
+      ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * ratio));
+    canvas.height = Math.max(1, Math.round(rect.height * ratio));
+    context.scale(ratio, ratio);
+    const width = rect.width,
+      height = rect.height;
+    const rows = history.filter(
+      (row) => Array.isArray(row) && row.length >= 8 && finite(row[0]),
+    );
+    if (status && finite(status.batch.start_weight_g))
+      rows.push([
+        status.active_seconds,
+        status.scale.grams,
+        status.environment.inside_c,
+        status.environment.outside_c,
+        null,
+        status.utc,
+        status.state,
+        status.environment.fresh,
+      ]);
+    const column = chart === "weight" ? 1 : 2,
+      data = rows.filter((row) => row[7] && finite(row[column]));
+    $("chartEmpty").hidden = data.length > 0;
+    text(
+      "legendPrimary",
+      chart === "weight" ? "Product mass" : "Chamber / outside air",
+    );
+    const target = status
+      ? chart === "weight"
+        ? status.batch.target_weight_g
+        : status.batch.setpoint_c
+      : null;
+    const values = data.map((row) => row[column]);
+    if (finite(target)) values.push(target);
+    if (chart === "temperature")
+      rows.forEach((row) => {
+        if (row[7] && finite(row[3])) values.push(row[3]);
+      });
+    let low = values.length ? Math.min(...values) : 0,
+      high = values.length ? Math.max(...values) : 100;
+    const padding = Math.max((high - low) * 0.18, chart === "weight" ? 20 : 3);
+    low = Math.max(0, low - padding);
+    high += padding;
+    const left = 43,
+      right = width - 13,
+      top = 18,
+      bottom = height - 28;
+    const maxTime = Math.max(60, ...data.map((row) => row[0]));
+    const x = (value) => left + (value / maxTime) * (right - left),
+      y = (value) => bottom - ((value - low) / (high - low)) * (bottom - top);
+    context.font = "9px Arial";
+    context.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
-      const value = low + (high - low) * i / 4; context.strokeStyle = '#edf0e5'; context.beginPath(); context.moveTo(left, y(value)); context.lineTo(right, y(value)); context.stroke();
-      context.fillStyle = '#a7b098'; context.textAlign = 'right'; context.fillText(`${value.toFixed(0)}${chart === 'weight' ? 'g' : '°'}`, left - 9, y(value) + 3);
+      const value = low + ((high - low) * i) / 4;
+      context.strokeStyle = "#edf0e5";
+      context.beginPath();
+      context.moveTo(left, y(value));
+      context.lineTo(right, y(value));
+      context.stroke();
+      context.fillStyle = "#a7b098";
+      context.textAlign = "right";
+      context.fillText(
+        `${value.toFixed(0)}${chart === "weight" ? "g" : "°"}`,
+        left - 9,
+        y(value) + 3,
+      );
     }
-    context.textAlign = 'center'; for (let i = 0; i <= 4; i++) context.fillText(`${(maxTime * i / 240).toFixed(0)}m`, x(maxTime * i / 4), bottom + 18);
-    if (finite(target)) { context.strokeStyle = '#bdab7a'; context.setLineDash([4,5]); context.beginPath(); context.moveTo(left, y(target)); context.lineTo(right, y(target)); context.stroke(); context.setLineDash([]); }
+    context.textAlign = "center";
+    for (let i = 0; i <= 4; i++)
+      context.fillText(
+        `${((maxTime * i) / 240).toFixed(0)}m`,
+        x((maxTime * i) / 4),
+        bottom + 18,
+      );
+    if (finite(target)) {
+      context.strokeStyle = "#bdab7a";
+      context.setLineDash([4, 5]);
+      context.beginPath();
+      context.moveTo(left, y(target));
+      context.lineTo(right, y(target));
+      context.stroke();
+      context.setLineDash([]);
+    }
     function line(index, color) {
-      context.strokeStyle = color; context.lineWidth = 2; context.beginPath(); let drawing = false;
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.beginPath();
+      let drawing = false;
       for (const row of rows) {
-        if (!row[7] || !finite(row[index])) { drawing = false; continue; }
-        if (drawing) context.lineTo(x(row[0]), y(row[index])); else context.moveTo(x(row[0]), y(row[index])); drawing = true;
+        if (!row[7] || !finite(row[index])) {
+          drawing = false;
+          continue;
+        }
+        if (drawing) context.lineTo(x(row[0]), y(row[index]));
+        else context.moveTo(x(row[0]), y(row[index]));
+        drawing = true;
       }
       context.stroke();
     }
-    line(column, '#6f8e50'); if (chart === 'temperature') line(3, '#9cb4bd');
-    if (data.length) { const last = data[data.length - 1]; context.fillStyle = '#6f8e50'; context.beginPath(); context.arc(x(last[0]), y(last[column]), 3, 0, Math.PI * 2); context.fill(); }
+    line(column, "#6f8e50");
+    if (chart === "temperature") line(3, "#9cb4bd");
+    if (data.length) {
+      const last = data[data.length - 1];
+      context.fillStyle = "#6f8e50";
+      context.beginPath();
+      context.arc(x(last[0]), y(last[column]), 3, 0, Math.PI * 2);
+      context.fill();
+    }
   }
-  for (const button of document.querySelectorAll('[data-action]')) button.addEventListener('click', () => action(button.dataset.action));
-  $('controlToken').addEventListener('input', gates);
-  $('recipeForm').addEventListener('input', () => { recipeDirty = true; });
-  $('liveSetpoint').addEventListener('input', () => { temperatureDirty = true; });
-  $('recipeForm').addEventListener('submit', event => { event.preventDefault(); if ($('recipeForm').reportValidity()) action('configure', [$('initialMoisture').value, $('finalMoisture').value, $('setpoint').value]); });
-  $('temperatureForm').addEventListener('submit', event => { event.preventDefault(); if ($('temperatureForm').reportValidity()) action('temperature', [$('liveSetpoint').value]); });
-  $('calibrationForm').addEventListener('submit', event => { event.preventDefault(); if ($('calibrationForm').reportValidity()) action('calibrate', [$('referenceMass').value]); });
-  $('tare').addEventListener('click', () => action('tare'));
-  $('continueButton').addEventListener('click', () => { if ($('continueMoisture').reportValidity()) action('continue', [$('continueMoisture').value]); });
-  for (const [id, mode] of [['weightChart','weight'], ['temperatureChart','temperature']]) $(id).addEventListener('click', () => { chart = mode; $('weightChart').classList.toggle('selected', mode === 'weight'); $('temperatureChart').classList.toggle('selected', mode === 'temperature'); drawChart(); });
-  for (const link of document.querySelectorAll('.nav-item')) link.addEventListener('click', () => { for (const item of document.querySelectorAll('.nav-item')) item.classList.toggle('active', item === link); });
-  $('setClock').addEventListener('click', async () => {
-    if (!canControl()) return; busy = true; gates();
-    try { const data = await request('/api/time', {method:'POST', headers:{'X-AgriDry-Token':token()}, body:new URLSearchParams({utc:Math.floor(Date.now() / 1000)})}); toast(data.message); }
-    catch (error) { toast(error.message, true); } finally { busy = false; await poll(); gates(); }
+  for (const button of document.querySelectorAll("[data-action]"))
+    button.addEventListener("click", () => action(button.dataset.action));
+  $("controlToken").addEventListener("input", gates);
+  $("recipeForm").addEventListener("input", () => {
+    recipeDirty = true;
   });
-  $('demoConnect').addEventListener('click', async () => {
-    try { const data = await request('/api/demo-token'); if (data.virtual_only !== true || !/^[a-f0-9]{32}$/.test(data.token)) throw new Error('Demo token endpoint unavailable.'); $('controlToken').value = data.token; gates(); toast('Virtual controls enabled. No physical device can be affected.'); }
-    catch (error) { toast(error.message, true); }
+  $("liveSetpoint").addEventListener("input", () => {
+    temperatureDirty = true;
   });
-  for (const button of document.querySelectorAll('[data-demo]')) button.addEventListener('click', async () => {
-    if (!canControl() || status.profile !== 'desktop_demo') return; busy = true; gates();
-    try { const data = await request('/api/demo', {method:'POST', headers:{'X-AgriDry-Token':token()}, body:new URLSearchParams({scenario:button.dataset.demo})}); toast(data.message); }
-    catch (error) { toast(error.message, true); } finally { busy = false; await poll(); await loadHistory(); gates(); }
+  $("recipeForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if ($("recipeForm").reportValidity())
+      action("configure", [
+        $("initialMoisture").value,
+        $("finalMoisture").value,
+        $("setpoint").value,
+      ]);
   });
-  window.addEventListener('resize', drawChart); document.addEventListener('visibilitychange', () => { if (!document.hidden) { poll(); loadHistory(); } });
-  poll().then(loadHistory); setInterval(poll, 2000); setInterval(loadHistory, 30000);
+  $("temperatureForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if ($("temperatureForm").reportValidity())
+      action("temperature", [$("liveSetpoint").value]);
+  });
+  $("calibrationForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if ($("calibrationForm").reportValidity())
+      action("calibrate", [$("referenceMass").value]);
+  });
+  $("tare").addEventListener("click", () => action("tare"));
+  $("continueButton").addEventListener("click", () => {
+    if ($("continueMoisture").reportValidity())
+      action("continue", [$("continueMoisture").value]);
+  });
+  for (const [id, mode] of [
+    ["weightChart", "weight"],
+    ["temperatureChart", "temperature"],
+  ])
+    $(id).addEventListener("click", () => {
+      chart = mode;
+      $("weightChart").classList.toggle("selected", mode === "weight");
+      $("temperatureChart").classList.toggle(
+        "selected",
+        mode === "temperature",
+      );
+      drawChart();
+    });
+  for (const link of document.querySelectorAll(".nav-item"))
+    link.addEventListener("click", () => {
+      for (const item of document.querySelectorAll(".nav-item"))
+        item.classList.toggle("active", item === link);
+    });
+  $("setClock").addEventListener("click", async () => {
+    if (!canControl()) return;
+    busy = true;
+    gates();
+    try {
+      const data = await request("/api/time", {
+        method: "POST",
+        headers: { "X-AgriDry-Token": token() },
+        body: new URLSearchParams({ utc: Math.floor(Date.now() / 1000) }),
+      });
+      toast(data.message);
+    } catch (error) {
+      toast(error.message, true);
+    } finally {
+      busy = false;
+      await poll();
+      gates();
+    }
+  });
+  $("demoConnect").addEventListener("click", async () => {
+    try {
+      const data = await request("/api/demo-token");
+      if (data.virtual_only !== true || !/^[a-f0-9]{32}$/.test(data.token))
+        throw new Error("Demo token endpoint unavailable.");
+      $("controlToken").value = data.token;
+      gates();
+      toast("Virtual controls enabled. No physical device can be affected.");
+    } catch (error) {
+      toast(error.message, true);
+    }
+  });
+  for (const button of document.querySelectorAll("[data-demo]"))
+    button.addEventListener("click", async () => {
+      if (!canControl() || status.profile !== "desktop_demo") return;
+      busy = true;
+      gates();
+      try {
+        const data = await request("/api/demo", {
+          method: "POST",
+          headers: { "X-AgriDry-Token": token() },
+          body: new URLSearchParams({ scenario: button.dataset.demo }),
+        });
+        toast(data.message);
+      } catch (error) {
+        toast(error.message, true);
+      } finally {
+        busy = false;
+        await poll();
+        await loadHistory();
+        gates();
+      }
+    });
+  window.addEventListener("resize", drawChart);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      poll();
+      loadHistory();
+    }
+  });
+  poll().then(loadHistory);
+  setInterval(poll, 2000);
+  setInterval(loadHistory, 30000);
 })();
 
 });
 </script>
-</head>
-<body>
-  <aside class="sidebar">
-    <a class="brand" href="#overview" aria-label="AgriDry home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 29C9 15 17 8 31 8c1 13-5 22-19 22M12 29l15-16"/></svg></span><span>agri<span class="brand-light">dry</span><small>LESS GUESSWORK. MORE CARE.</small></span></a>
-    <div class="nav-label">WORKSPACE</div>
-    <nav aria-label="Main navigation"><a class="nav-item active" href="#overview"><span>◫</span> Overview</a><a class="nav-item" href="#process"><span>⌁</span> Drying process</a><a class="nav-item" href="#batch"><span>◇</span> Batch settings</a><a class="nav-item" href="#calibration"><span>⊞</span> Scale &amp; system</a></nav>
-    <div class="sidebar-note"><span class="sun-icon" aria-hidden="true">☼</span><strong>Powered by the sun.<br>Guided by your data.</strong><p>Local-first control for thoughtful agricultural drying.</p></div>
-    <div class="sidebar-footer"><div class="version">AgriDry <span>v0.2.0</span></div><p>Research prototype<br>Independent protections required</p><a href="https://github.com/neerajkumar701070-netizen/AGRI-DRYER" target="_blank" rel="noopener noreferrer">Repository &amp; manual ↗</a></div>
-  </aside>
-  <main id="overview">
-    <header class="page-header"><div><div class="eyebrow">SOLAR-ASSISTED COFFEE DRYING</div><h1>Drying workspace<span>.</span></h1><p>A clearer view of your chamber, your batch, and what comes next.</p></div><div class="header-right"><span id="connection" class="connection waiting" role="status"><i></i> Connecting</span><span id="clock" class="clock">UTC clock unavailable</span></div></header>
-    <div id="demoBanner" class="demo-banner" hidden><span><strong>Interactive simulation.</strong> Synthetic readings, real control core. No physical hardware is connected.</span><button id="demoConnect" class="text-button" type="button">Enable demo controls ↗</button></div>
-    <div id="faultBanner" class="alert fault-alert" role="alert" hidden><strong id="faultTitle">Safety fault</strong><span>Heating request is inhibited. Resolve the cause, check readings, then reset. Reset never resumes heating.</span></div>
-    <div id="offlineBanner" class="alert" role="alert" hidden>Connection lost. Displayed values may be stale; browser controls are disabled. Check the device locally.</div>
-    <section class="session-hero" aria-labelledby="sessionHeading">
-      <div class="session-main"><div class="hero-top"><span class="section-kicker"><i class="status-dot"></i> CURRENT SESSION</span><span id="profileBadge" class="pill">Waiting for device</span></div><h2 id="sessionHeading">Let’s take a closer look.</h2><p id="sessionDescription">Connecting to your local AgriDry controller. Physical output permission is configured on the device, never in this browser.</p><div class="session-actions"><button id="start" data-action="start" class="button primary" type="button" disabled>Start drying <span>↗</span></button><button id="pause" data-action="pause" class="button secondary" type="button" hidden>Pause session</button><button id="resume" data-action="resume" class="button primary" type="button" hidden>Resume drying ↗</button><button id="finish" data-action="finish" class="button quiet" type="button" hidden>Finish session</button><button id="reset_fault" data-action="reset_fault" class="button warning" type="button" hidden>Reset fault</button><button id="new_batch" data-action="new_batch" class="button primary" type="button" hidden>Prepare new batch ↗</button><button id="silence" data-action="silence" class="button warning" type="button" hidden>Silence buzzer</button></div><div class="hero-foot"><span id="permission" class="permission">OUTPUT STATE NOT YET KNOWN</span><span id="readiness">Waiting for fresh instruments</span></div></div>
-      <div class="weight-feature"><div class="feature-label">LIVE PRODUCT MASS <span>↗</span></div><div class="weight-number"><span id="weight">—</span><small>g</small></div><div class="weight-bottom"><span id="scaleBadge" class="pill">Waiting for scale</span><span id="startWeight">Start weight not locked</span></div><svg class="bean-art" viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="83" cy="61" rx="39" ry="58" transform="rotate(35 83 61)"/><path d="M59 105C110 60 50 57 106 17"/></svg></div>
-    </section>
-    <section class="metric-grid" aria-label="Live batch metrics">
-      <article class="metric-card"><div class="metric-top">CHAMBER CONDITIONS <span class="metric-icon">♧</span></div><div class="metric-value"><span id="insideTemp">—</span><small>°C</small></div><div class="metric-detail"><span id="insideHumidity">RH —</span><span id="setpointLabel">Setpoint —</span></div><div class="metric-sub" id="outsideLabel">Outside — °C · — % RH</div></article>
-      <article class="metric-card"><div class="metric-top">ESTIMATED MOISTURE <span class="metric-icon">◈</span></div><div class="metric-value"><span id="moisture">—</span><small>% WB</small></div><div class="metric-detail"><span class="estimate-label">Mass-balance estimate</span><span id="moistureGoal">Target — %</span></div><div class="metric-sub">Depends on initial moisture; verify independently.</div></article>
-      <article class="metric-card"><div class="metric-top">ACTIVE DRYING TIME <span class="metric-icon">◷</span></div><div class="metric-value time-value" id="activeTime">0h 00m</div><div class="metric-detail"><span>Time remaining</span><span id="eta">—</span></div><div class="metric-sub" id="etaSource">Forecast available after starting.</div></article>
-      <article class="metric-card"><div class="metric-top">AUXILIARY HEATING <span class="metric-icon">☼</span></div><div class="metric-value"><span id="heaterApplied">0</span><small>% command</small></div><div class="thin-progress"><span id="heaterBar"></span></div><div class="metric-detail"><span id="heaterRequest">Requested — %</span><span id="heatPermission">Disabled</span></div><div class="metric-sub">Commanded duty, not measured heater power.</div></article>
-    </section>
-    <section class="process-grid" id="process">
-      <article class="panel chart-panel"><div class="panel-header"><div><div class="eyebrow">THE DRYING JOURNEY</div><h2>Small changes. Clearer insight.</h2></div><a class="download-link" href="/api/log.csv" download="agridry-session.csv">↓ Export CSV</a></div><div class="chart-toolbar"><div class="segmented" role="group" aria-label="Chart measurement"><button type="button" class="selected" id="weightChart">Weight</button><button type="button" id="temperatureChart">Temperature</button></div><span class="chart-note" id="chartNote">Awaiting a batch</span></div><div class="chart-wrap"><canvas id="trendChart" width="900" height="320" role="img" aria-label="Active drying time versus product weight or air temperature"></canvas><div id="chartEmpty" class="chart-empty"><span>⌁</span><strong>Your drying story starts here.</strong><p>Start a batch to build a time-stamped process record.</p></div></div><div class="chart-legend"><span><i class="legend-dot"></i> <span id="legendPrimary">Product mass</span></span><span><i class="legend-line"></i> Model target / setpoint</span><span id="historyLabel">Multi-resolution process history</span></div></article>
-      <article class="panel triangle-panel"><div class="eyebrow">THE MOISTURE TRIANGLE</div><h2>Know your target.</h2><p>Lock the starting mass. Estimate dry matter. Track the remaining water.</p><div class="triangle-visual"><svg viewBox="0 0 320 180" role="img" aria-label="Initial moisture connects start weight to calculated target weight"><path d="M160 20L28 160h264Z" fill="#eff3e9" stroke="#a6b59b" stroke-width="1.5"/><path d="M160 20v140" stroke="#c1ccb9" stroke-dasharray="4 5"/><circle cx="160" cy="20" r="5"/><circle cx="28" cy="160" r="5"/><circle cx="292" cy="160" r="5"/><text x="160" y="88" text-anchor="middle">DRY MATTER</text><text id="triangleDryMatter" class="triangle-number" x="160" y="117" text-anchor="middle">— g</text></svg><div class="triangle-top">Initial moisture <strong id="triangleIM">55.0%</strong></div><div class="triangle-labels"><span>START WEIGHT<strong id="triangleStart">— g</strong></span><span>MODEL TARGET<strong id="triangleTarget">— g</strong></span></div></div><div class="batch-progress-label"><span>Mass-loss progress</span><strong id="progressLabel">0%</strong></div><div class="batch-progress" role="progressbar" aria-label="Mass-loss progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><span id="progressBar"></span></div><div class="formula">Wₜ = W₀ × (1 − IM/100) ÷ (1 − FM/100)</div><div id="continuePanel" class="continue-panel" hidden><label for="continueMoisture">Continue to a lower model target (%)</label><div class="input-action"><input id="continueMoisture" type="number" min="5" max="20" step="0.1"><button id="continueButton" class="button secondary" type="button">Continue</button></div></div></article>
-    </section>
-    <section class="system-strip" aria-label="System interlocks"><div><span>DOOR INTERLOCK</span><strong id="doorStatus">Waiting</strong></div><div><span>EXHAUST FAN 1</span><strong id="fanStatus">Unknown</strong></div><div><span>CIRCULATION FAN 2</span><strong>External · unmonitored</strong></div><div><span>AIRFLOW PROOF</span><strong id="airflowStatus">Unknown</strong></div><div><span>PROCESS LOG</span><strong id="storageStatus">Waiting</strong></div></section>
-    <section class="settings-grid" id="batch">
-      <article class="panel settings-panel"><div class="panel-header"><div><div class="eyebrow">YOUR NEXT BATCH</div><h2>A considered starting point.</h2></div><span class="pill">Example recipe</span></div><p class="panel-description">Enter independently measured initial moisture. These defaults are for research, not a validated coffee-processing recipe.</p><form id="recipeForm"><div class="form-grid"><label>Initial moisture <span>% wet basis</span><input id="initialMoisture" name="initial" type="number" min="5" max="90" step="0.1" value="55" required></label><label>Final model target <span>% wet basis</span><input id="finalMoisture" name="final" type="number" min="5" max="20" step="0.1" value="11" required></label><label>Air setpoint <span>°C</span><input id="setpoint" name="setpoint" type="number" min="30" max="50" step="0.5" value="40" required></label></div><div class="form-footer"><span>Recipe locks when a batch starts.</span><button id="saveRecipe" class="button secondary" type="submit" disabled>Save recipe</button></div></form><form id="temperatureForm" class="live-setpoint" hidden><label for="liveSetpoint">Adjust active air setpoint (30–50 °C)</label><div class="input-action"><input id="liveSetpoint" type="number" min="30" max="50" step="0.5" required><button id="saveTemperature" class="button secondary" type="submit">Apply setpoint</button></div></form></article>
-      <article class="panel control-panel"><div class="eyebrow">LOCAL ACCESS</div><h2>Observe freely. Control deliberately.</h2><p>Control needs the fresh, per-boot token printed on the device’s local serial console. It is kept only in this page’s memory.</p><label for="controlToken">Control token</label><div class="token-input"><input id="controlToken" type="password" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32-character boot token" aria-describedby="tokenHelp"><span id="tokenBadge">READ ONLY</span></div><small id="tokenHelp">No shared default password. A reboot invalidates the old token. Use a trusted local network only; device HTTP is not encrypted.</small><button id="setClock" class="text-button" type="button" disabled>Set UTC clock from this browser ↗</button></article>
-    </section>
-    <section class="panel calibration-panel" id="calibration"><div class="panel-header"><div><div class="eyebrow">INSTRUMENT CARE</div><h2>A reliable measurement starts with calibration.</h2></div><span id="calibrationBadge" class="pill">Scale status unknown</span></div><p class="panel-description">Only available before a batch starts. Never tare or recalibrate a loaded batch to force a target. Disconnect actuator power before commissioning.</p><div class="calibration-grid"><div class="calibration-step"><span class="step-number">01</span><div><strong>Zero the empty cabinet</strong><p>Empty the scale and wait for steady raw readings.</p><button id="tare" class="button secondary" type="button" disabled>Tare empty scale</button></div></div><form id="calibrationForm" class="calibration-step"><span class="step-number">02</span><div><label for="referenceMass">Add a known reference mass</label><p>Then enter its actual mass, in grams.</p><div class="input-action"><input id="referenceMass" type="number" min="1" max="50000" step="0.1" value="1000" required><button id="calibrate" class="button secondary" type="submit" disabled>Calibrate</button></div></div></form></div><p id="simulationCalibration" class="small-note" hidden>The simulation starts with a synthetic, pre-calibrated 1,000 g load. Physical calibration must be performed on the real hardware.</p></section>
-    <section id="demoTools" class="demo-tools" hidden aria-label="Simulation fault injection"><span>DEMO LAB · never available on device firmware</span><button type="button" data-demo="door_open">Open door</button><button type="button" data-demo="overheat">Over-temperature</button><button type="button" data-demo="sensor_loss">Sensor loss</button><button type="button" data-demo="restore">Restore readings</button><button type="button" data-demo="advance">Advance 10 minutes</button></section>
-    <footer class="page-footer"><strong>Care in every cycle.</strong><span>AgriDry · research firmware v0.2.0 · Air RH is not bean moisture. Validate product moisture and storage safety independently.</span></footer>
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  </main>
-</body>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="AgriDry home"
+        ><span class="brand-mark" aria-hidden="true"
+          ><svg viewBox="0 0 40 40">
+            <path
+              d="M10 29C9 15 17 8 31 8c1 13-5 22-19 22M12 29l15-16"
+            /></svg></span
+        ><span
+          >agri<span class="brand-light">dry</span
+          ><small>LESS GUESSWORK. MORE CARE.</small></span
+        ></a
+      >
+      <div class="nav-label">WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <a class="nav-item active" href="#overview"><span>◫</span> Overview</a
+        ><a class="nav-item" href="#process"><span>⌁</span> Drying process</a
+        ><a class="nav-item" href="#batch"><span>◇</span> Batch settings</a
+        ><a class="nav-item" href="#calibration"
+          ><span>⊞</span> Scale &amp; system</a
+        >
+      </nav>
+      <div class="sidebar-note">
+        <span class="sun-icon" aria-hidden="true">☼</span
+        ><strong>Powered by the sun.<br />Guided by your data.</strong>
+        <p>Local-first control for thoughtful agricultural drying.</p>
+      </div>
+      <div class="sidebar-footer">
+        <div class="version">AgriDry <span>v0.2.0</span></div>
+        <p>Research prototype<br />Independent protections required</p>
+        <a
+          href="https://github.com/neerajkumar701070-netizen/AGRI-DRYER"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Repository &amp; manual ↗</a
+        >
+      </div>
+    </aside>
+    <main id="overview">
+      <header class="page-header">
+        <div>
+          <div class="eyebrow">SOLAR-ASSISTED COFFEE DRYING</div>
+          <h1>Drying workspace<span>.</span></h1>
+          <p>
+            A clearer view of your chamber, your batch, and what comes next.
+          </p>
+        </div>
+        <div class="header-right">
+          <span id="connection" class="connection waiting" role="status"
+            ><i></i> Connecting</span
+          ><span id="clock" class="clock">UTC clock unavailable</span>
+        </div>
+      </header>
+      <div id="demoBanner" class="demo-banner" hidden>
+        <span
+          ><strong>Interactive simulation.</strong> Synthetic readings, real
+          control core. No physical hardware is connected.</span
+        ><button id="demoConnect" class="text-button" type="button">
+          Enable demo controls ↗
+        </button>
+      </div>
+      <div id="faultBanner" class="alert fault-alert" role="alert" hidden>
+        <strong id="faultTitle">Safety fault</strong
+        ><span
+          >Heating request is inhibited. Resolve the cause, check readings, then
+          reset. Reset never resumes heating.</span
+        >
+      </div>
+      <div id="offlineBanner" class="alert" role="alert" hidden>
+        Connection lost. Displayed values may be stale; browser controls are
+        disabled. Check the device locally.
+      </div>
+      <section class="session-hero" aria-labelledby="sessionHeading">
+        <div class="session-main">
+          <div class="hero-top">
+            <span class="section-kicker"
+              ><i class="status-dot"></i> CURRENT SESSION</span
+            ><span id="profileBadge" class="pill">Waiting for device</span>
+          </div>
+          <h2 id="sessionHeading">Let’s take a closer look.</h2>
+          <p id="sessionDescription">
+            Connecting to your local AgriDry controller. Physical output
+            permission is configured on the device, never in this browser.
+          </p>
+          <div class="session-actions">
+            <button
+              id="start"
+              data-action="start"
+              class="button primary"
+              type="button"
+              disabled
+            >
+              Start drying <span>↗</span></button
+            ><button
+              id="pause"
+              data-action="pause"
+              class="button secondary"
+              type="button"
+              hidden
+            >
+              Pause session</button
+            ><button
+              id="resume"
+              data-action="resume"
+              class="button primary"
+              type="button"
+              hidden
+            >
+              Resume drying ↗</button
+            ><button
+              id="finish"
+              data-action="finish"
+              class="button quiet"
+              type="button"
+              hidden
+            >
+              Finish session</button
+            ><button
+              id="reset_fault"
+              data-action="reset_fault"
+              class="button warning"
+              type="button"
+              hidden
+            >
+              Reset fault</button
+            ><button
+              id="new_batch"
+              data-action="new_batch"
+              class="button primary"
+              type="button"
+              hidden
+            >
+              Prepare new batch ↗</button
+            ><button
+              id="silence"
+              data-action="silence"
+              class="button warning"
+              type="button"
+              hidden
+            >
+              Silence buzzer
+            </button>
+          </div>
+          <div class="hero-foot">
+            <span id="permission" class="permission"
+              >OUTPUT STATE NOT YET KNOWN</span
+            ><span id="readiness">Waiting for fresh instruments</span>
+          </div>
+        </div>
+        <div class="weight-feature">
+          <div class="feature-label">LIVE PRODUCT MASS <span>↗</span></div>
+          <div class="weight-number">
+            <span id="weight">—</span><small>g</small>
+          </div>
+          <div class="weight-bottom">
+            <span id="scaleBadge" class="pill">Waiting for scale</span
+            ><span id="startWeight">Start weight not locked</span>
+          </div>
+          <svg class="bean-art" viewBox="0 0 160 120" aria-hidden="true">
+            <ellipse
+              cx="83"
+              cy="61"
+              rx="39"
+              ry="58"
+              transform="rotate(35 83 61)"
+            />
+            <path d="M59 105C110 60 50 57 106 17" />
+          </svg>
+        </div>
+      </section>
+      <section class="metric-grid" aria-label="Live batch metrics">
+        <article class="metric-card">
+          <div class="metric-top">
+            CHAMBER CONDITIONS <span class="metric-icon">♧</span>
+          </div>
+          <div class="metric-value">
+            <span id="insideTemp">—</span><small>°C</small>
+          </div>
+          <div class="metric-detail">
+            <span id="insideHumidity">RH —</span
+            ><span id="setpointLabel">Setpoint —</span>
+          </div>
+          <div class="metric-sub" id="outsideLabel">Outside — °C · — % RH</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top">
+            ESTIMATED MOISTURE <span class="metric-icon">◈</span>
+          </div>
+          <div class="metric-value">
+            <span id="moisture">—</span><small>% WB</small>
+          </div>
+          <div class="metric-detail">
+            <span class="estimate-label">Mass-balance estimate</span
+            ><span id="moistureGoal">Target — %</span>
+          </div>
+          <div class="metric-sub">
+            Depends on initial moisture; verify independently.
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top">
+            ACTIVE DRYING TIME <span class="metric-icon">◷</span>
+          </div>
+          <div class="metric-value time-value" id="activeTime">0h 00m</div>
+          <div class="metric-detail">
+            <span>Time remaining</span><span id="eta">—</span>
+          </div>
+          <div class="metric-sub" id="etaSource">
+            Forecast available after starting.
+          </div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top">
+            AUXILIARY HEATING <span class="metric-icon">☼</span>
+          </div>
+          <div class="metric-value">
+            <span id="heaterApplied">0</span><small>% command</small>
+          </div>
+          <div class="thin-progress"><span id="heaterBar"></span></div>
+          <div class="metric-detail">
+            <span id="heaterRequest">Requested — %</span
+            ><span id="heatPermission">Disabled</span>
+          </div>
+          <div class="metric-sub">
+            Commanded duty, not measured heater power.
+          </div>
+        </article>
+      </section>
+      <section class="process-grid" id="process">
+        <article class="panel chart-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">THE DRYING JOURNEY</div>
+              <h2>Small changes. Clearer insight.</h2>
+            </div>
+            <a
+              class="download-link"
+              href="/api/log.csv"
+              download="agridry-session.csv"
+              >↓ Export CSV</a
+            >
+          </div>
+          <div class="chart-toolbar">
+            <div class="segmented" role="group" aria-label="Chart measurement">
+              <button type="button" class="selected" id="weightChart">
+                Weight</button
+              ><button type="button" id="temperatureChart">Temperature</button>
+            </div>
+            <span class="chart-note" id="chartNote">Awaiting a batch</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas
+              id="trendChart"
+              width="900"
+              height="320"
+              role="img"
+              aria-label="Active drying time versus product weight or air temperature"
+            ></canvas>
+            <div id="chartEmpty" class="chart-empty">
+              <span>⌁</span><strong>Your drying story starts here.</strong>
+              <p>Start a batch to build a time-stamped process record.</p>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span
+              ><i class="legend-dot"></i>
+              <span id="legendPrimary">Product mass</span></span
+            ><span><i class="legend-line"></i> Model target / setpoint</span
+            ><span id="historyLabel">Multi-resolution process history</span>
+          </div>
+        </article>
+        <article class="panel triangle-panel">
+          <div class="eyebrow">THE MOISTURE TRIANGLE</div>
+          <h2>Know your target.</h2>
+          <p>
+            Lock the starting mass. Estimate dry matter. Track the remaining
+            water.
+          </p>
+          <div class="triangle-visual">
+            <svg
+              viewBox="0 0 320 180"
+              role="img"
+              aria-label="Initial moisture connects start weight to calculated target weight"
+            >
+              <path
+                d="M160 20L28 160h264Z"
+                fill="#eff3e9"
+                stroke="#a6b59b"
+                stroke-width="1.5"
+              />
+              <path d="M160 20v140" stroke="#c1ccb9" stroke-dasharray="4 5" />
+              <circle cx="160" cy="20" r="5" />
+              <circle cx="28" cy="160" r="5" />
+              <circle cx="292" cy="160" r="5" />
+              <text x="160" y="88" text-anchor="middle">DRY MATTER</text>
+              <text
+                id="triangleDryMatter"
+                class="triangle-number"
+                x="160"
+                y="117"
+                text-anchor="middle"
+              >
+                — g
+              </text>
+            </svg>
+            <div class="triangle-top">
+              Initial moisture <strong id="triangleIM">55.0%</strong>
+            </div>
+            <div class="triangle-labels">
+              <span>START WEIGHT<strong id="triangleStart">— g</strong></span
+              ><span>MODEL TARGET<strong id="triangleTarget">— g</strong></span>
+            </div>
+          </div>
+          <div class="batch-progress-label">
+            <span>Mass-loss progress</span
+            ><strong id="progressLabel">0%</strong>
+          </div>
+          <div
+            class="batch-progress"
+            role="progressbar"
+            aria-label="Mass-loss progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progressTrack"
+          >
+            <span id="progressBar"></span>
+          </div>
+          <div class="formula">Wₜ = W₀ × (1 − IM/100) ÷ (1 − FM/100)</div>
+          <div id="continuePanel" class="continue-panel" hidden>
+            <label for="continueMoisture"
+              >Continue to a lower model target (%)</label
+            >
+            <div class="input-action">
+              <input
+                id="continueMoisture"
+                type="number"
+                min="5"
+                max="20"
+                step="0.1"
+              /><button
+                id="continueButton"
+                class="button secondary"
+                type="button"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section class="system-strip" aria-label="System interlocks">
+        <div>
+          <span>DOOR INTERLOCK</span><strong id="doorStatus">Waiting</strong>
+        </div>
+        <div>
+          <span>EXHAUST FAN 1</span><strong id="fanStatus">Unknown</strong>
+        </div>
+        <div>
+          <span>CIRCULATION FAN 2</span><strong>External · unmonitored</strong>
+        </div>
+        <div>
+          <span>AIRFLOW PROOF</span><strong id="airflowStatus">Unknown</strong>
+        </div>
+        <div>
+          <span>PROCESS LOG</span><strong id="storageStatus">Waiting</strong>
+        </div>
+      </section>
+      <section class="settings-grid" id="batch">
+        <article class="panel settings-panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">YOUR NEXT BATCH</div>
+              <h2>A considered starting point.</h2>
+            </div>
+            <span class="pill">Example recipe</span>
+          </div>
+          <p class="panel-description">
+            Enter independently measured initial moisture. These defaults are
+            for research, not a validated coffee-processing recipe.
+          </p>
+          <form id="recipeForm">
+            <div class="form-grid">
+              <label
+                >Initial moisture <span>% wet basis</span
+                ><input
+                  id="initialMoisture"
+                  name="initial"
+                  type="number"
+                  min="5"
+                  max="90"
+                  step="0.1"
+                  value="55"
+                  required /></label
+              ><label
+                >Final model target <span>% wet basis</span
+                ><input
+                  id="finalMoisture"
+                  name="final"
+                  type="number"
+                  min="5"
+                  max="20"
+                  step="0.1"
+                  value="11"
+                  required /></label
+              ><label
+                >Air setpoint <span>°C</span
+                ><input
+                  id="setpoint"
+                  name="setpoint"
+                  type="number"
+                  min="30"
+                  max="50"
+                  step="0.5"
+                  value="40"
+                  required
+              /></label>
+            </div>
+            <div class="form-footer">
+              <span>Recipe locks when a batch starts.</span
+              ><button
+                id="saveRecipe"
+                class="button secondary"
+                type="submit"
+                disabled
+              >
+                Save recipe
+              </button>
+            </div>
+          </form>
+          <form id="temperatureForm" class="live-setpoint" hidden>
+            <label for="liveSetpoint"
+              >Adjust active air setpoint (30–50 °C)</label
+            >
+            <div class="input-action">
+              <input
+                id="liveSetpoint"
+                type="number"
+                min="30"
+                max="50"
+                step="0.5"
+                required
+              /><button
+                id="saveTemperature"
+                class="button secondary"
+                type="submit"
+              >
+                Apply setpoint
+              </button>
+            </div>
+          </form>
+        </article>
+        <article class="panel control-panel">
+          <div class="eyebrow">LOCAL ACCESS</div>
+          <h2>Observe freely. Control deliberately.</h2>
+          <p>
+            Control needs the fresh, per-boot token printed on the device’s
+            local serial console. It is kept only in this page’s memory.
+          </p>
+          <label for="controlToken">Control token</label>
+          <div class="token-input">
+            <input
+              id="controlToken"
+              type="password"
+              maxlength="32"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="32-character boot token"
+              aria-describedby="tokenHelp"
+            /><span id="tokenBadge">READ ONLY</span>
+          </div>
+          <small id="tokenHelp"
+            >No shared default password. A reboot invalidates the old token. Use
+            a trusted local network only; device HTTP is not encrypted.</small
+          ><button id="setClock" class="text-button" type="button" disabled>
+            Set UTC clock from this browser ↗
+          </button>
+        </article>
+      </section>
+      <section class="panel calibration-panel" id="calibration">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">INSTRUMENT CARE</div>
+            <h2>A reliable measurement starts with calibration.</h2>
+          </div>
+          <span id="calibrationBadge" class="pill">Scale status unknown</span>
+        </div>
+        <p class="panel-description">
+          Only available before a batch starts. Never tare or recalibrate a
+          loaded batch to force a target. Disconnect actuator power before
+          commissioning.
+        </p>
+        <div class="calibration-grid">
+          <div class="calibration-step">
+            <span class="step-number">01</span>
+            <div>
+              <strong>Zero the empty cabinet</strong>
+              <p>Empty the scale and wait for steady raw readings.</p>
+              <button id="tare" class="button secondary" type="button" disabled>
+                Tare empty scale
+              </button>
+            </div>
+          </div>
+          <form id="calibrationForm" class="calibration-step">
+            <span class="step-number">02</span>
+            <div>
+              <label for="referenceMass">Add a known reference mass</label>
+              <p>Then enter its actual mass, in grams.</p>
+              <div class="input-action">
+                <input
+                  id="referenceMass"
+                  type="number"
+                  min="1"
+                  max="50000"
+                  step="0.1"
+                  value="1000"
+                  required
+                /><button
+                  id="calibrate"
+                  class="button secondary"
+                  type="submit"
+                  disabled
+                >
+                  Calibrate
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <p id="simulationCalibration" class="small-note" hidden>
+          The simulation starts with a synthetic, pre-calibrated 1,000 g load.
+          Physical calibration must be performed on the real hardware.
+        </p>
+      </section>
+      <section
+        id="demoTools"
+        class="demo-tools"
+        hidden
+        aria-label="Simulation fault injection"
+      >
+        <span>DEMO LAB · never available on device firmware</span
+        ><button type="button" data-demo="door_open">Open door</button
+        ><button type="button" data-demo="overheat">Over-temperature</button
+        ><button type="button" data-demo="sensor_loss">Sensor loss</button
+        ><button type="button" data-demo="restore">Restore readings</button
+        ><button type="button" data-demo="advance">Advance 10 minutes</button>
+      </section>
+      <footer class="page-footer">
+        <strong>Care in every cycle.</strong
+        ><span
+          >AgriDry · research firmware v0.2.0 · Air RH is not bean moisture.
+          Validate product moisture and storage safety independently.</span
+        >
+      </footer>
+      <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+    </main>
+  </body>
 </html>
 )AGRIDRY_UI";

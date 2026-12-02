@@ -24,6 +24,8 @@ def main():
         subprocess.run([str(full_binary)], check=True, cwd=ROOT)
         subprocess.run([sys.executable, "tools/embed_dashboard.py", "--check"], check=True, cwd=ROOT)
 
+        subprocess.run([sys.executable, "tools/render_diagrams.py", "--check"], check=True, cwd=ROOT)
+
         print("\n=== Reproducible demonstration ===", flush=True)
         demo = directory / "demo"
         compile_cpp(demo, [ROOT / "demo/simulate.cpp", *CORE])
