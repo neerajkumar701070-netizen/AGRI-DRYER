@@ -1,0 +1,44 @@
+name: Firmware and offline checks
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Controller, tools, and documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run dependency-free checks
+        run: python3 scripts/check.py
+
+  firmware:
+    name: ${{ matrix.board }} / ${{ matrix.sensors }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [esp8266, esp32s3]
+        sensors: [simulated, hardware]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install pinned PlatformIO CLI
+        run: python -m pip install -r requirements-dev.txt
+      - name: Select real sensors, with actuators still disabled
+        if: matrix.sensors == 'hardware'
+        run: cp production/local_config.example.h src/agridry/local_config.h
+      - name: Compile firmware (never flash hardware)
+        run: pio run -e ${{ matrix.board }}

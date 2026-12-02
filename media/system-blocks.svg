@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" role="img" aria-labelledby="title description">
+  <title id="title">AgriDry conceptual system blocks</title>
+  <desc id="description">Solar heat enters a drying chamber. Chamber and ambient DHT22 air sensors feed an ESP8266 or ESP32-S3 controller. Its logical requests go to an external fan driver and optional heater driver. All actuator outputs are disabled by default. This is not an electrical wiring diagram.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#527ba0"/></marker>
+    <marker id="heat" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#b66a12"/></marker>
+  </defs>
+  <rect width="1000" height="760" fill="#f4f7f8"/>
+  <g font-family="Arial, sans-serif" fill="#17384c">
+    <text x="50" y="53" font-size="30" font-weight="700">AgriDry · conceptual architecture</text>
+    <text x="50" y="85" font-size="16" fill="#4c6675">Prototype starter · air measurements are not product-moisture measurements</text>
+    <rect x="50" y="135" width="240" height="125" rx="14" fill="#fff0d8" stroke="#b66a12" stroke-width="2"/>
+    <text x="75" y="176" font-size="21" font-weight="700">Solar collector</text>
+    <text x="75" y="207" font-size="16">External source of heat</text>
+    <text x="75" y="233" font-size="16">Not switched by firmware</text>
+    <rect x="375" y="135" width="250" height="125" rx="14" fill="#e3f2e9" stroke="#2d7853" stroke-width="2"/>
+    <text x="400" y="176" font-size="21" font-weight="700">Drying chamber</text>
+    <text x="400" y="207" font-size="16">Product + DHT22 air sensor</text>
+    <text x="400" y="233" font-size="16">Temperature and RH only</text>
+    <rect x="710" y="135" width="240" height="125" rx="14" fill="#e4eef7" stroke="#527ba0" stroke-width="2"/>
+    <text x="735" y="176" font-size="21" font-weight="700">Ambient DHT22</text>
+    <text x="735" y="207" font-size="16">Outside air temperature</text>
+    <text x="735" y="233" font-size="16">and relative humidity</text>
+    <path d="M290 195 H362" stroke="#b66a12" stroke-width="3" fill="none" marker-end="url(#heat)"/>
+    <text x="307" y="180" font-size="14" fill="#91530e">heat</text>
+    <rect x="315" y="350" width="370" height="160" rx="16" fill="#17384c"/>
+    <text x="345" y="389" font-size="23" font-weight="700" fill="white">ESP8266 / ESP32-S3</text>
+    <text x="345" y="421" font-size="17" fill="#d5e8f3">Portable controller + serial telemetry</text>
+    <text x="345" y="451" font-size="16" fill="#d5e8f3">Explicit start · latched faults · reset</text>
+    <text x="345" y="481" font-size="16" fill="#a5dbbb">Default: simulated, outputs DISABLED</text>
+    <path d="M500 260 V337" stroke="#527ba0" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+    <path d="M830 260 V300 H640 V337" stroke="#527ba0" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+    <text x="515" y="315" font-size="14" fill="#4c6675">air readings</text>
+    <rect x="70" y="590" width="350" height="95" rx="14" fill="white" stroke="#527ba0" stroke-width="2"/>
+    <text x="95" y="629" font-size="20" font-weight="700">External fan driver + fan</text>
+    <text x="95" y="658" font-size="16">Logical request; no airflow feedback</text>
+    <rect x="580" y="590" width="350" height="95" rx="14" fill="white" stroke="#b66a12" stroke-width="2"/>
+    <text x="605" y="629" font-size="20" font-weight="700">Optional heater + protection</text>
+    <text x="605" y="658" font-size="16">Independent thermal cutoff required</text>
+    <path d="M405 510 V550 H245 V578" stroke="#527ba0" stroke-width="3" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+    <path d="M595 510 V550 H755 V578" stroke="#527ba0" stroke-width="3" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+    <text x="430" y="554" font-size="14" fill="#4c6675">gated requests</text>
+    <text x="50" y="727" font-size="15" fill="#4c6675">Concept only, not a wiring diagram. GPIOs cannot power loads. Qualified hardware review is required.</text>
+  </g>
+</svg>

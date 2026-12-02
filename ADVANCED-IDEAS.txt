@@ -1,0 +1,37 @@
+AGRI-DRYER — ADVANCED RESEARCH IDEAS
+===================================
+These are proposals, NOT implemented features or validated performance claims.
+
+1. Calibrated product-moisture sensing
+   Compare a suitable product-specific meter and oven-dry reference measurements;
+   document wet/dry basis, uncertainty, coffee variety, processing method and batch size.
+   Never use chamber RH alone as a substitute for bean moisture.
+
+2. Crop profiles
+   Validate temperature limits, airflow, tray loading, sampling and stopping criteria
+   separately for coffee and every additional agricultural product.
+
+3. Energy-aware ventilation
+   Add irradiance, solar-panel/battery telemetry, airflow and energy measurements.
+   Characterize the effect of ambient humidity, clouds and overnight condensation.
+
+4. Better models, only after data collection
+   Fit and cross-validate drying curves against independently measured product moisture.
+   Compare model errors across seasons and farms before adding predictive completion.
+
+5. Secure remote monitoring
+   Design optional MQTT/HTTPS telemetry with certificate validation, per-device identity,
+   local operation during outages, data minimization and no checked-in credentials.
+   Do not expose remote actuator commands without authentication and a threat model.
+
+6. Resilience and maintenance
+   Evaluate redundant temperature sensing, a hardware thermal cutoff, fan tachometer,
+   watchdog behavior, brownout tests, physical emergency isolation and sensor drift.
+
+7. Data and usability
+   Add a read-only dashboard, explicit units/time zones, calibration history, accessible
+   local-language instructions and explainable fault messages.
+
+8. Update security
+   Investigate signed firmware, rollback protection, recovery and secure key provisioning
+   before implementing OTA updates. No OTA functionality is provided in this version.
