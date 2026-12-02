@@ -1,0 +1,53 @@
+name: Firmware and offline checks
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Controller, tools, and documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Run dependency-free checks
+        run: python3 scripts/check.py
+
+  firmware:
+    name: ${{ matrix.board }} / ${{ matrix.sensors }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [esp8266, esp32s3]
+        sensors: [simulated, hardware]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install pinned PlatformIO CLI
+        run: python -m pip install -r requirements-dev.txt
+      - name: Select real sensors, with actuators still disabled
+        if: matrix.sensors == 'hardware'
+        run: cp production/local_config.example.h src/agridry/local_config.h
+      - name: Compile firmware (never flash hardware)
+        run: |
+          if pio run -e ${{ matrix.board }} > firmware-build.log 2>&1; then
+            cat firmware-build.log
+          else
+            cat firmware-build.log
+            # Surface compiler output in the check annotations as well as the full job log.
+            python -c 'from pathlib import Path; lines = Path("firmware-build.log").read_text(errors="replace").splitlines(); errors = [line for line in lines if any(marker in line.lower() for marker in ("error:", "undefined reference", "fatal error", "error "))]; log = "\n".join(errors[:12] + lines[-12:])[:3500]; log = log.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"); print("::error title=Firmware compilation failed::" + log)'
+            exit 1
+          fi

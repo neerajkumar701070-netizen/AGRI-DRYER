@@ -1,0 +1,2 @@
+# Needed only for ESP firmware builds; offline checks use Python's standard library.
+platformio==6.1.19

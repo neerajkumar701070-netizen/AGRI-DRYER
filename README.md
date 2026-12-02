@@ -1,112 +1,139 @@
-# AGRI-DRYER
-AgriDry is an IoT-based smart solar dryer designed to make agricultural drying easier, smarter, and more reliable. Using solar energy, sensors, and an adaptive algorithm, it automatically manages drying conditions, reduces post-harvest losses, and helps farmers achieve better product quality with less manual effort.
+# AGRI-DRYER · AgriDry
 
+**A smart solar-dryer prototype for agricultural research, built for ESP8266 and ESP32-S3.**
 
-AgriDry – IoT-Based Smart Solar Dryer for Agriculture
+AgriDry combines solar drying, chamber/ambient sensing, and responsive ventilation to explore
+more reliable agricultural drying. The initial research application is freshly harvested,
+unroasted coffee; the longer-term goal is an affordable, configurable platform for farmers.
 
-**Making agricultural drying smarter, more sustainable, and accessible through solar energy, IoT, and intelligent automation.**
+> **Prototype, not a production or food-safety controller.** This repository now contains a
+> working firmware **starter**, not field-validated drying equipment. It boots with simulated
+> sensors and **physical outputs disabled**. Do not connect a powered heater or motor until
+> you have reviewed the [hardware guidance](docs/hardware.md) and
+> [commissioning checklist](production/commissioning.md).
 
-About the Project
+## What is implemented
 
-AgriDry is an IoT-based Smart Solar Dryer developed to address one of the common challenges in agriculture: post-harvest losses caused by traditional drying methods.
+- Shared Arduino firmware for **ESP8266 NodeMCU** and **ESP32-S3 DevKitC-1**.
+- Simulated-sensor mode, plus a real-sensor adapter for **two DHT22s**.
+- Temperature hysteresis and humidity-aware ventilation using an approximate inside/outside
+  absolute-humidity difference, rather than comparing relative humidity alone.
+- Explicit `idle`, `running`, and latched `fault` states; invalid/stale readings,
+  over-temperature, and run-time limits inhibit heat and request cooling.
+- Optional auxiliary-heater logic, **disabled by default**, with a fan/heat interlock.
+- Serial commands, bounded JSONL telemetry, a reproducible desktop demo, a CSV exporter,
+  an Arduino IDE exporter, and automated tests/firmware-build CI.
 
-Even today, many farmers depend on open-sun drying to preserve their harvested products. Although this method is simple, it comes with several challenges. Unpredictable weather, sudden rainfall, dust, insects, excessive heat, and uneven drying can affect the quality of agricultural produce. It also requires farmers to spend considerable time monitoring and managing the drying process.
+### What is not implemented
 
-We started AgriDry with a simple question:
+No Wi-Fi service, cloud dashboard, MQTT, OTA, calibrated crop-moisture measurement, predictive
+model, or automatic drying-completion detector is included. Serial telemetry is the current
+monitoring interface. The example thresholds are **not a validated coffee drying recipe**.
 
-**What if a solar dryer could understand the drying conditions and automatically adjust itself according to the needs of the agricultural product?**
+The original research objective of approximately **11.5% bean moisture (wet basis)** remains
+a calibration goal, not a measured firmware value. Air humidity cannot establish bean moisture
+or safe storage by itself. A session time limit produces a **fault**, never a claim that the
+crop is dry. See the [project vision](docs/project-vision.md) and [roadmap](future/README.md).
 
-That question became the foundation of this project.
+## Try it without hardware
 
-Our Idea
+Requirements: Python **3.9+** and a C++11 compiler (`g++`, or set `CXX=clang++`). No Python
+packages or sensor libraries are needed for this desktop path.
 
-AgriDry combines renewable solar energy, IoT technology, sensors, and an adaptive control algorithm to create a smarter approach to agricultural drying.
+```sh
+python3 scripts/check.py
+python3 scripts/run_demo.py
+python3 tools/validate_telemetry.py demo/sample-telemetry.jsonl
+mkdir -p demo/out
+python3 tools/telemetry_to_csv.py demo/sample-telemetry.jsonl demo/out/session.csv
+```
 
-Unlike conventional dryers that operate at a fixed temperature or follow a predefined drying schedule, AgriDry is designed to dynamically manage its operating conditions based on real-time environmental data.
+The demo executes the same control/telemetry code as the firmware. It demonstrates hysteresis,
+an over-temperature fault, an explicit reset, and a stale-sensor fault. All demonstration data
+is synthetic. The CSV tool refuses to overwrite an existing file.
 
-The system continuously monitors the conditions inside and outside the drying chamber and uses this information to regulate ventilation and heat management.
+## Build and upload firmware
 
-The objective is not simply to dry agricultural products faster, but to dry them under suitable conditions while maintaining product quality and reducing unnecessary energy consumption.
+Install the [PlatformIO IDE extension](https://platformio.org/platformio-ide), or use its CLI:
 
-Initial Application – Coffee Bean Drying
+```sh
+python3 -m venv .venv
+# Linux/macOS; on Windows use .venv\Scripts\activate instead.
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
 
-Our initial implementation focuses on freshly harvested, unroasted coffee beans.
+pio run -e esp8266
+pio run -e esp32s3
+# Choose the environment matching your actual board, then upload via USB:
+pio run -e esp8266 -t upload
+# Or: pio run -e esp32s3 -t upload
+pio device monitor -b 115200
+```
 
-Coffee drying is an important stage in post-harvest processing because improper drying can affect storage stability and final product quality.
+Both default environments use **simulated readings**, leave actuator GPIOs unconfigured, and
+wait for an explicit `start`. Wait at least 2.5 seconds for the first sample. Send commands with
+an LF/newline terminator:
 
-For our coffee-drying application, the system targets approximately **11.5% moisture content (wet basis)**, within the commonly accepted 10–12% safe storage range.
+```text
+status
+start
+stop
+reset
+help
+```
 
-Rather than relying only on a fixed number of drying hours, our approach focuses on the required final moisture level and the changing drying conditions.
+A reset only succeeds with fresh, valid, sufficiently cool readings and never restarts a
+session. `stop` does not clear a fault or cancel its cooling request. To use real sensors,
+follow [configuration](docs/configuration.md); do not enable outputs by simply flashing the
+default build. For Arduino IDE use the [sketch-export instructions](arduino-ide/README.md).
 
-The platform is also being developed with the potential to support other agricultural products through suitable calibration and product-specific drying parameters.
+## Repository layout
 
-##  How Does AgriDry Work?
+The visible folders/files from the reference screenshot are included. The project remains
+**AGRI-DRYER**, not the unrelated smart-dehumidifier name in its commit descriptions.
 
-1. **Product Loading:** Freshly harvested agricultural produce is placed inside the drying chamber.
+```text
+arduino-ide/        Arduino IDE export and board setup
+compliance/         Prototype limitations, dependency notices, risk register
+demo/               Desktop simulation and synthetic sample telemetry
+docs/               Architecture, hardware, configuration, protocol, testing
+future/             Planned work, clearly separated from implemented features
+media/              Conceptual system diagram
+production/         Disarmed hardware configuration and commissioning checklist
+scripts/            Offline checks and demo runner
+src/                Shared controller, sensor adapter, telemetry, firmware entry point
+tools/              JSONL validation, CSV conversion, Arduino export
+variants/esp32-s3/  ESP32-S3 board-specific notes
+.github/workflows/  Offline tests and real ESP firmware compilation
+tests/              Controller, host-adapter, compile-guard, utility and layout tests
+.gitignore
+ADVANCED-IDEAS.txt
+CHANGELOG.md
+LICENSE
+README.md
+platformio.ini
+requirements-dev.txt
+```
 
-2. **Initial Observation:** The system observes the initial environmental and drying conditions.
+## Documentation
 
-3. **Real-Time Monitoring:** Temperature and relative humidity sensors continuously collect data from inside and outside the dryer.
+- [System architecture and safety states](docs/architecture.md)
+- [Hardware and example GPIO mapping](docs/hardware.md)
+- [Configuration and safe defaults](docs/configuration.md)
+- [Serial commands and telemetry fields](docs/serial-protocol.md)
+- [Test commands and their limitations](docs/testing.md)
+- [Production-readiness checklist](production/README.md)
+- [Compliance and licensing](compliance/README.md)
+- [Advanced research ideas](ADVANCED-IDEAS.txt) · [Changelog](CHANGELOG.md)
 
-4. **Intelligent Processing:** The ESP8266 microcontroller processes the sensor readings using the adaptive control algorithm.
+## License and safety
 
-5. **Automatic Regulation:** Based on the algorithm's decisions, the system controls ventilation and heat management components to maintain suitable drying conditions.
+No open-source license has been chosen by the owner; [LICENSE](LICENSE) reserves rights until
+one is selected. Third-party libraries keep their own licenses. No regulatory, electrical,
+food-processing, or crop-quality certification is claimed.
 
-6. **Drying Progress:** The system continuously responds to changing environmental conditions and adjusts its operation according to the drying stage.
+Never switch a motor or heater directly from a GPIO. Use an appropriately engineered driver,
+independent thermal cutoff, and safe power system. Software, a DHT22, or a relay alone is not a
+safety system. Validate actual crop moisture and product quality independently.
 
-7. **Target Moisture:** The objective is to achieve the required final moisture content while avoiding excessive heating and unnecessary drying.
-
-## 🧠 What Makes AgriDry Different?
-
-The key innovation behind AgriDry is its **adaptive drying approach**.
-
-Traditional drying systems often depend on manual supervision, fixed operating conditions, or predefined time settings.
-
-AgriDry aims to make the process more responsive by considering real-time environmental conditions and the changing requirements of the drying process.
-
-Our approach focuses on:
-
-- Adaptive temperature and humidity management.
-- Automated ventilation control.
-- Real-time environmental monitoring.
-- Reduced dependence on manual supervision.
-- Better control over drying conditions.
-- Efficient utilization of solar energy.
-- A modular design with potential for multiple agricultural applications.
-
- Technologies Used
-
-| Component | Purpose |
-| ESP8266 NodeMCU | Main control unit |(WE HAVE USED BOTH ESP8266 AND ESP32 S3)
-| DHT11 / DHT22 sensors | Temperature and humidity monitoring |
-| Solar energy system | Renewable energy source |
-| Ventilation system | Air circulation and moisture removal |
-| Heating management | Regulation of drying conditions |
-| Control algorithm | Adaptive decision-making |
-
-The hardware configuration may evolve as the project develops
-
-Our Vision
-
-We believe technology should not remain limited to large industries. It should reach the farmers who need it the most.
-
-Our long-term vision is to develop an affordable, scalable, and intelligent drying platform that can support different agricultural products and help farmers reduce post-harvest losses.
-
-AgriDry is our attempt to connect traditional agricultural practices with modern engineering. By combining renewable energy, embedded systems, and intelligent automation, we aim to contribute towards more sustainable and technology-driven agriculture.
-
-We are not just building a solar dryer. We are working towards making agricultural drying smarter.
-
-Future Scope
-
-- IoT-based remote monitoring and data visualization.
-- Improved moisture estimation and measurement.
-- Product-specific adaptive drying algorithms.
-- Automated drying completion detection.
-- Cloud-based data storage and analytics.
-- Expansion to different agricultural products.
-- Improved energy efficiency and system scalability.
-
-
-AgriDry – Turning sunlight into smarter agricultural solutions.
-
-Built with innovation, engineering, and a vision for better agriculture.
+*AgriDry — turning sunlight into smarter agricultural solutions.*
