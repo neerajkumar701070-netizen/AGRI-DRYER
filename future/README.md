@@ -1,32 +1,35 @@
-# Roadmap — not implemented yet
+# Roadmap — separate from implemented software
 
-The present starter is a local control/sensing foundation. These are future tasks, not
-features implied to exist by the “IoT” project vision.
+Full batch control, an offline-asset local dashboard, weighing, rolling-regression ETA,
+TFT/keypad and recoverable compacted history are now implemented. The following items are
+**not completed** and must not be inferred from a nice UI or successful compilation.
 
-## Before field trials
+## Before any field trial
 
-- Assign a hardware revision and review schematics, power system, thermal isolation, food
-  contact, enclosure, and independent protection.
-- Calibrate both air sensors; assess placement, gradients, airflow, condensation and drift.
-- Establish a calibrated **product-moisture** reference and crop-specific test protocol.
-- Run fault-injection, boot/reset/brownout, fan failure, and relay/driver failure testing.
-- Choose an explicit project license and complete the dependency-notice review.
+- Assign an exact hardware revision and review power/thermal/electrical/food-contact design.
+- Provide independently validated thermal/door/airflow isolation and physical emergency cutoff.
+- Measure actual GPIO/PCF boot, reset, brownout, output polarity and worst-case loop latency.
+- Calibrate air instruments/scale and test noise, gradients, condensation, bias and drift.
+- Verify real EEPROM power-fail/endurance behavior and recovery with all actuator power isolated.
+- Establish independent initial/final product-moisture and storage-safety sampling methods.
+- Complete risk/regulatory review, operator training and maintenance; choose a project license.
 
-## Validated drying control
+## Evidence-led control improvements
 
-- Record actual batch mass, process method, loading, weather, energy, crop temperature,
-  moisture samples, and measurement uncertainty.
-- Compare a responsive controller with an appropriate baseline; report reproducible results
-  before claiming faster drying, lower losses, energy savings, or better coffee quality.
-- Design automatic stopping only after an independent moisture method is validated.
-- Add distinct, tested crop profiles rather than reusing coffee settings universally.
+- Record traceable crop mass, process method, loading, weather, energy, crop temperature,
+  independent moisture samples, uncertainty and all failed experiments.
+- Validate the constant-solids model and regression errors across conditions; compare with
+  suitable baseline drying. No faster-drying, quality or energy claim is established yet.
+- Consider dedicated product-moisture/water-activity and heater-current/fan-speed measurements.
+- Validate separate crop profiles; never reuse the reference incense recipe for coffee.
+- Improve retention/wear strategy and multi-batch archives after the actual logging needs are known.
 
-## Optional IoT features
+## Optional connectivity and usability
 
-- Read-only local dashboard and durable time-stamped logs.
-- Authenticated, encrypted telemetry with offline operation and per-device provisioning.
-- Security/threat review before remote control or updates; signed/recoverable OTA if needed.
-- Accessible local-language documentation and maintenance guidance for intended users.
+- Threat-model encrypted telemetry/provisioning and credential lifecycle before cloud/MQTT.
+- Signed/recoverable OTA only after secure key management and recovery design.
+- Accessibility audits, larger-text/high-contrast options, local-language manuals and calibration
+  history. The current responsive dashboard is not an accessibility certification.
 
-See [ADVANCED-IDEAS.txt](../ADVANCED-IDEAS.txt) for research directions and
-[production readiness](../production/README.md) for unresolved deployment gates.
+See [advanced ideas](../ADVANCED-IDEAS.txt), [implemented specification](../docs/SPEC-USER-DOCUMENTATION.md)
+and [open production gates](../production/README.md).

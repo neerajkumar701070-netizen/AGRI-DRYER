@@ -87,5 +87,31 @@ class FirmwareBuildTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
 
 
+class FullProfileGuardTests(unittest.TestCase):
+    def compile(self, flags):
+        compiler = shlex.split(os.environ.get("CXX", "g++"))
+        return subprocess.run([*compiler, "-std=c++11", "-fsyntax-only", "-x", "c++", "-",
+                               "-I", str(ROOT / "src/agridry/full"), "-DAGRIDRY_IGNORE_LOCAL_CONFIG=1", *flags],
+                              input='#include "config.h"\n', text=True, capture_output=True)
+
+    def test_full_defaults_and_disarmed_hardware(self):
+        for board in (["-DARDUINO_ARCH_ESP8266"], ["-DARDUINO_ARCH_ESP32", "-DCONFIG_IDF_TARGET_ESP32S3"]):
+            for mode in ([], ["-DAGRIDRY_FULL_HARDWARE=1", "-DAGRIDRY_ACK_BOOTSTRAP_PINS=1"]):
+                with self.subTest(board=board, mode=mode):
+                    result = self.compile([*board, *mode])
+                    self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_full_unsafe_modes_and_bus_collisions_are_rejected(self):
+        cases = (["-DAGRIDRY_FULL_OUTPUTS=1"], ["-DAGRIDRY_FULL_HEATER=1"],
+                 ["-DAGRIDRY_FULL_HARDWARE=1"], ["-DAGRIDRY_FULL_HARDWARE=2"],
+                 ["-DAGRIDRY_FULL_OUTPUTS=2"], ["-DAGRIDRY_FULL_HEATER=-1"],
+                 ["-DAGRIDRY_FULL_NETWORK=2"], ["-DAGRIDRY_ACK_BOOTSTRAP_PINS=2"], ["-DAGRIDRY_PCF_IO_ADDRESS=0x20"],
+                 ["-DAGRIDRY_PCF_KEYPAD_ADDRESS=0x57"], ["-DAGRIDRY_EEPROM_ADDRESS=0x68"])
+        for flags in cases:
+            with self.subTest(flags=flags):
+                self.assertNotEqual(self.compile(["-DARDUINO_ARCH_ESP8266", *flags]).returncode, 0)
+        self.assertNotEqual(self.compile(["-DARDUINO_ARCH_ESP32"]).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

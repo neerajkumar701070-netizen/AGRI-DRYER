@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">AgriDry · full system</title><desc id="desc">Logic and data flow only. Independent protection is outside the MCU; no installed hardware is represented.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#70876a"/></marker></defs>
+<rect width="1200" height="760" fill="#f7f7ef"/>
+<g font-family="Arial, sans-serif" fill="#244535"><text x="60" y="58" font-size="28" font-weight="700">AgriDry · full system</text>
+<text x="60" y="88" font-size="14" fill="#687d60">Logic and data flow only. Independent protection is outside the MCU; no installed hardware is represented.</text>
+<rect x="60" y="150" width="300" height="130" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="180" font-size="17" font-weight="700">Air instruments</text>
+<text x="78" y="206" font-size="13" fill="#65795c">SHT30/31 chamber primary</text>
+<text x="78" y="227" font-size="13" fill="#65795c">DHT11 inside fallback + outdoor</text>
+<text x="78" y="248" font-size="13" fill="#65795c">3.3 V-safe logic and calibrated placement</text>
+<rect x="60" y="335" width="300" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="365" font-size="17" font-weight="700">Mass + interlocks</text>
+<text x="78" y="391" font-size="13" fill="#65795c">HX711 / stable calibrated mass</text>
+<text x="78" y="412" font-size="13" fill="#65795c">Door closed + external airflow proof</text>
+<rect x="450" y="240" width="300" height="145" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="468" y="270" font-size="17" font-weight="700">ESP8266 OR ESP32-S3</text>
+<text x="468" y="296" font-size="13" fill="#65795c">Portable session + PI / ventilation</text>
+<text x="468" y="317" font-size="13" fill="#65795c">Scale / model / rolling regression</text>
+<text x="468" y="338" font-size="13" fill="#65795c">Explicit resume; faults latch</text>
+<rect x="850" y="150" width="290" height="130" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="868" y="180" font-size="17" font-weight="700">Engineered load interfaces</text>
+<text x="868" y="206" font-size="13" fill="#65795c">BTS7960 heater PWM + enable</text>
+<text x="868" y="227" font-size="13" fill="#65795c">L298N exhaust enable</text>
+<text x="868" y="248" font-size="13" fill="#65795c">Commands only; outputs default OFF</text>
+<rect x="850" y="335" width="290" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="868" y="365" font-size="17" font-weight="700">Local interface</text>
+<text x="868" y="391" font-size="13" fill="#65795c">PCF8574 keypad + driven buzzer</text>
+<text x="868" y="412" font-size="13" fill="#65795c">ILI9341 write-only status display</text>
+<rect x="60" y="505" width="300" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="535" font-size="17" font-weight="700">Time + retained history</text>
+<text x="78" y="561" font-size="13" fill="#65795c">DS3231 / optional NTP / manual UTC</text>
+<text x="78" y="582" font-size="13" fill="#65795c">AT24C32 dual-bank compacted journal</text>
+<rect x="450" y="505" width="300" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="468" y="535" font-size="17" font-weight="700">Trusted local browser</text>
+<text x="468" y="561" font-size="13" fill="#65795c">Offline assets; relative HTTP API</text>
+<text x="468" y="582" font-size="13" fill="#65795c">Read only / fresh token for controls</text>
+<rect x="850" y="505" width="290" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="868" y="535" font-size="17" font-weight="700">Circulation fan 2</text>
+<text x="868" y="561" font-size="13" fill="#65795c">Externally powered, unmonitored</text>
+<text x="868" y="582" font-size="13" fill="#65795c">Independent airflow proof required</text>
+<path d="M360 215H400V270H450" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="380" y="204" font-size="12" fill="#677b5e">readings</text>
+<path d="M360 390H405V335H450" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M750 270H800V215H850" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="7 5"/>
+<text x="756" y="202" font-size="12" fill="#677b5e">gated requests</text>
+<path d="M750 340H790V390H850" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="775" y="330" font-size="12" fill="#677b5e">local UI</text>
+<path d="M360 555H410V365H450" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M600 385V505" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="617" y="463" font-size="12" fill="#677b5e">status / authorized actions</text>
+<rect x="60" y="665" width="1080" height="65" rx="14" fill="#fae9de" stroke="#cba28a"/>
+<text x="78" y="695" font-size="17" font-weight="700">Independent thermal / door / power isolation + physical emergency disconnect</text>
+<text x="78" y="721" font-size="13" fill="#65795c">Software, an airflow switch or a fan command alone is not a safety system. No crop or food-safety certification.</text>
+</g></svg>

@@ -1,0 +1,33 @@
+name: Software defect
+description: Reproduce safely with the virtual demo or isolated unpowered test hardware
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include Wi-Fi passwords, tokens or private device headers. Never reproduce with hazardous loads powered. Use private reporting for sensitive vulnerabilities; see SECURITY.md."
+  - type: input
+    id: revision
+    attributes:
+      label: Firmware commit, board and profile
+      placeholder: "commit / ESP8266 or ESP32-S3 / full or lite / simulation or disarmed hardware"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps, expected behavior and actual result
+      description: Include sanitized logs and exact commands, identifying synthetic versus measured data.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Relevant tests and environment
+      description: Python/compiler/PlatformIO/browser versions and results; note what remains untested.
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Reporting boundaries
+      options:
+        - label: I have removed passwords, control tokens, private headers and identifying data.
+          required: true

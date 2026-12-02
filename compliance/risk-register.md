@@ -1,23 +1,27 @@
-# Initial prototype risk register
+# Prototype risk register — all physical mitigations unverified
 
-All items are **open**. Software mitigations below are implemented design features, not
-verified reductions of real installation risk. The owner must assign reviewers and record
-hardware-specific evidence before any deployment.
+All items remain **open** until reviewers provide installation-specific evidence. Implemented
+software behavior is not a quantified risk reduction, safety certification or release approval.
 
-| Hazard / failure | Starter behavior | Additional required work |
+| Hazard / failure | Full firmware behavior | Required independent work |
 | --- | --- | --- |
-| Excessive chamber heat | Latched high-temperature fault, heat off, fan requested | Independent thermal cutoff, passive thermal design, reference measurements |
-| Invalid/disconnected sensors | Invalid/stale sample fault; explicit safe reset | Wiring/noise tests, calibration, redundancy, condensation testing |
-| Plausible but biased sensor | Cannot reliably detect bias | Independent reference, calibration schedule, placement study |
-| Fan stall or blocked airflow | Fan request only; no airflow feedback | Tachometer/airflow supervision and independent thermal protection |
-| Welded relay or shorted driver | Cannot isolate load power | Appropriate isolation, fusing, physical disconnect, qualified design |
-| Active-low output energizes at boot | Inactive latch before output mode only after code starts | Hardware pull/bias/interlock, boot/reset/brownout tests |
-| MCU freeze or loss of power | No guaranteed software response | Independent protections, watchdog/power-loss analysis, passive safe state |
-| Wet product declared dry | No completion state or moisture claim | Independent calibrated product-moisture method and crop-specific stopping criteria |
-| Food contamination / uneven drying | Not assessed by firmware | Food-contact design, hygiene, loading/airflow and storage validation |
-| Battery/solar electrical fault | No charging or battery management code | Suitable battery protection, charge controller and enclosure |
-| Unauthorized serial access | Local interface is unauthenticated | Physical access control; threat model before adding networking |
-| Configured wrong board/polarity | Basic pin/mode compile guards | Verify actual schematics, labels, memory and driver polarity without load power |
+| Excessive chamber/solar heat | First high-limit fault, heater demand off, gated cooling request; hottest fresh chamber sensor may trip | Independent thermal cutoff, passive heat strategy, reference measurements |
+| Invalid/disconnected instruments | Freshness/validity faults; SHT falls back to inside DHT; outside still required | Noise, placement, bias, condensation, redundancy/common-cause and calibration studies |
+| Plausible but biased sensor | No reliable bias diagnosis | Independent instruments, drift checks, maintenance and representative sampling |
+| Fan stall / blocked circulation | Airflow input required for physical heat; exhaust command not feedback | Validated proof device, stuck-input analysis, hardwired thermal/airflow isolation |
+| Welded/shorted driver | Cannot guarantee interruption of load power | Correct ratings, fuses, contact isolation, physical E-stop and qualified power design |
+| PCF / MCU boot enables a load | PWM initialized low and safe I/O latch after code begins | Fail-low gates/buffers, power sequencing, pulls and boot/reset/brownout measurements |
+| MCU freeze / slow HTTP / stuck I²C | Stale checks on return; bounded work where practical; heat removed for storage writes | Independent hardwired cutoff and worst-case loop-latency/watchdog analysis |
+| Wrong mass model / wet product | `estimate_only`, load plausibility, continuous model-target confirmation | Independent IM/final product moisture and storage-safety validation; no spillage/tare deception |
+| EEPROM corruption / wear / power loss | CRC/readback, inactive-bank commit, interrupted sessions paused, visible RAM fallback | Actual electrical power-fault/endurance/retention testing and export/backup procedure |
+| Clock invalid / NTP unavailable | Unknown UTC is null; active time independent | RTC/battery circuit/time validation and traceable external experiment records |
+| Unauthorized local-network control | Per-boot token, POST/form/Origin checks, random AP credentials | Isolated trusted LAN, physical console protection; no TLS/security-audit guarantee |
+| Exposed process records | Read-only status/history/CSV need no token | Network/data privacy review; do not expose to internet |
+| Food contamination / uneven drying | Not assessed by firmware | Food-contact/hygiene/load/airflow validation, sampling and maintenance |
+| Solar/battery/electrical fault | No charging or battery-management firmware | Suitable power-system design, independent protections and local requirements review |
+| Wrong profile/wiring | Compile guards and distinct documented full/lite maps | Verify exact schematics, memory, pins, polarity, proof contacts and driver levels |
 
-A session timeout is an abnormal-condition fault, not evidence that drying finished.
-See [architecture](../docs/architecture.md) for exactly what the controller does and does not do.
+Timeout is a **fault**, and Finished is an **operator action**, not proof of dry/safe product.
+See [architecture](../docs/architecture.md), [security](../SECURITY.md) and
+[commissioning](../production/commissioning.md). The lite profile lacks weighing, airflow
+inputs and persistent recovery; do not attribute full interlocks to a lite build.

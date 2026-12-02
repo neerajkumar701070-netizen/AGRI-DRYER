@@ -1,41 +1,44 @@
-# Desktop demonstration
+# Desktop demonstrations
 
-Run from the repository root:
+All readings are synthetic. No motor/heater/serial port is opened by either desktop path.
+Requires Python 3.9+ and a C++11 compiler; no Python packages, hardware or network downloads.
+
+## Full interactive dashboard
+
+```sh
+python3 scripts/run_dashboard.py --host 0.0.0.0 --port 8080
+```
+
+Open localhost:8080 on that machine, or the supplied hosted Live Preview. Enable demo
+controls, start a batch, try door/overheat/sensor scenarios, restore readings, explicitly
+reset/resume, advance ten virtual minutes, continue to a lower target, finish and export.
+New batch clears the process history. A fresh server is recommended for browser tests.
+
+[full_simulator.cpp](full_simulator.cpp) is a JSON-line bridge using the **same portable
+session/scale/journal/commands/status sources** as firmware. The Python HTTP server enforces
+its demo token, POST/Origin/form contract and serves `web/` assets by relative URLs. It uses
+a bounded accelerated mass trajectory, not validated thermal or crop physics. Virtual
+applied heat and all physical permissions remain zero.
+
+The desktop-only `/api/demo-token` and `/api/demo` routes do not exist on embedded firmware.
+They intentionally permit convenient synthetic controls, so do not expose this development
+server publicly or treat it as a secure proxy for actual equipment.
+
+## Reproducible lightweight JSONL demo
 
 ```sh
 python3 scripts/run_demo.py
-# Optionally save a NEW log under the ignored output directory:
 mkdir -p demo/out
 python3 scripts/run_demo.py > demo/out/simulation.jsonl
 python3 tools/validate_telemetry.py demo/out/simulation.jsonl
 ```
 
-Requires Python 3.9+ and a C++11 compiler; no boards, PlatformIO, Python packages, or network
-access are needed. Set `CXX=clang++` to use another compiler. The executable is built in a
-temporary directory and cleaned up automatically.
+[simulate.cpp](simulate.cpp) produces [sample-telemetry.jsonl](sample-telemetry.jsonl), an
+exact eleven-record fixture: idle, explicit start, humidity release, thermal hysteresis,
+over-temperature at boundary, good sample with fault still latched, safe reset, explicit
+restart and a stale-sample fault. Logical fan requests cannot energize anything.
 
-[simulate.cpp](simulate.cpp) uses the same controller and telemetry formatter as the firmware.
-[sample-telemetry.jsonl](sample-telemetry.jsonl) is its deterministic 11-record output:
-
-| Record | Demonstrated behavior |
-| --- | --- |
-| 1 | Idle, no sample yet, all physical output commands false |
-| 2 | Explicit start; humid chamber and drier outside air request ventilation |
-| 3 | Humidity ventilation releases at the lower RH threshold |
-| 4–6 | Temperature fan hysteresis: on, held in the band, then off |
-| 7 | Over-temperature fault at the example limit |
-| 8 | A new valid/cool sample does not automatically clear the fault |
-| 9 | Explicit reset returns to idle |
-| 10 | Explicit restart, not automatic resumption |
-| 11 | Stale data produces another latched fault |
-
-The data is **synthetic**. It is not a drying-physics model, field measurement, moisture curve,
-or claim of product quality. `sensor_mode` is always `simulated` and `outputs_enabled` always
-false. A logical fan request in this log cannot energize a physical fan.
-
-After intentional controller changes, regenerate the fixture and review the diff:
-
-```sh
-python3 scripts/run_demo.py > demo/sample-telemetry.jsonl
-python3 scripts/check.py
-```
+This is the **lite telemetry format**, not full schema-2 status. After intentional changes,
+regenerate and review the fixture with `python3 scripts/run_demo.py > demo/sample-telemetry.jsonl`,
+then run `python3 scripts/check.py`. No screenshot or fixture here is a real drying curve,
+product-moisture measurement or evidence of process quality.

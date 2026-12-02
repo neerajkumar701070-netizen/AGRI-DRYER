@@ -1,60 +1,95 @@
-# Testing
+# Testing and evidence boundaries
 
-## Offline, no hardware or third-party Python packages
+## Dependency-free native and integration checks
 
-Requires Python 3.9+ and a C++11 compiler. From the repository root:
+Requires Python 3.9+ and C++11 (`g++`, or set `CXX`). From repository root:
 
 ```sh
 python3 scripts/check.py
-# Optional alternative compiler:
-CXX=clang++ python3 scripts/check.py
 ```
 
-This command:
+The suite covers:
 
-1. Compiles the portable control/telemetry tests with strict warnings treated as errors.
-2. Exercises start/stop/reset, ventilation/heat hysteresis, invalid and stale sensors,
-   over-temperature, maximum session duration, first-fault latching, rollover, invalid
-   settings, and bounded/non-finite-safe JSON serialization.
-3. Compiles/runs the deterministic demo and compares it with the checked-in fixture.
-4. Runs Python tests for telemetry schema, CLI behavior, CSV overwrite/error handling,
-   Arduino exports, local documentation links, and the screenshot's directory layout.
-5. Builds/runs the firmware adapter using **host doubles**, for both board macro profiles,
-   with simulation, real-sensor/disarmed, active-high, and active-low configurations.
-6. Confirms unsafe mode/pin combinations fail compilation. Adapter checks include safe
-   initialization, command overflow/NUL handling, serial work limits, and stale checks
-   before replacement samples.
+- **23 lightweight C++ tests:** state/faults, hysteresis, freshness/rollover, output requests,
+  invalid limits and bounded/null-safe telemetry.
+- **31 full C++ tests:** mass model, recipe validation, interlocks/PI, continuous target,
+  door/pause/resume/continue, load changes, faults/reset/no-rise/timeout, rolling regression,
+  power recovery, scale/calibration, CRC codecs, bounded status/CSV, journal recovery and
+  interval-doubling compaction. The compaction test cuts modeled writes at **every byte
+  boundary** across inactive-bank copy, header commit, append and second commit.
+- Python tests for full-core HTTP/demo contracts, token/method/Origin/form checks, finite
+  numeric parsing/arity, faults/target/CSV/new batch, time range and static-path handling.
+- Python tools/export, private-header exclusion, local Markdown links and requested layout.
+- Lightweight Arduino adapter **host doubles** across both board macro profiles and modes;
+  full/lite compile guards; a deterministic eleven-record lightweight fixture.
+- Exact generated dashboard/source match (`tools/embed_dashboard.py --check`).
 
-Host doubles are **not actual ESP builds** and cannot validate drivers, USB timing, board
-routing, boot pin states, watchdog behavior, power electronics, or sensor accuracy.
+Host doubles and byte-failure injection are **not physical ESP/EEPROM tests**. The full
+Arduino driver layer is cross-compiled separately, not validated by synthetic HTTP tests.
+The current test count is printed by each suite; add tests with behavior changes rather
+than treating counts as a correctness guarantee.
+
+Optional sanitizer build (no hardware):
+
+```sh
+g++ -std=c++11 -Wall -Wextra -Werror -pedantic \
+  -fsanitize=undefined -fno-sanitize-recover=all -g \
+  -I src/agridry -I src/agridry/full tests/full_test.cpp \
+  src/agridry/full/{session,scale,journal,commands,status}.cpp \
+  src/agridry/controller.cpp -o /tmp/agridry-full-ubsan
+/tmp/agridry-full-ubsan
+```
 
 ## Actual ESP toolchains
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
 python -m pip install -r requirements-dev.txt
+pio run -e esp8266-full
+pio run -e esp32s3-full
 pio run -e esp8266
 pio run -e esp32s3
 ```
 
-The [GitHub Actions workflow](../.github/workflows/ci.yml) runs offline checks and compiles
-both ESP boards in two modes: simulated and real DHT22 sensors. The latter copies the
-example local config, which keeps all actuators disabled. CI never flashes hardware.
+CI in [ci.yml](../.github/workflows/ci.yml) compiles **eight configurations**:
+both boards × full/lite × synthetic/disarmed physical instruments. Hardware jobs copy the
+matching reviewed example; no job enables heater/fan permission or flashes a board.
+A real cross-build checks platform headers, driver APIs and linkage, not physical correctness.
 
-A PlatformIO build needs downloads from its platform/package registries in addition to GitHub
-and PyPI. A restricted network can block these downloads; in that case an offline test pass
-must **not** be reported as a successful ESP toolchain build. Inspect the actual Actions run
-and build logs. A defined workflow is not evidence of a green run.
+PlatformIO needs downloads from its registries/toolchain hosts beyond GitHub/PyPI. Restricted
+networks may block local downloads. Never report host-only tests as successful ESP builds;
+inspect the exact commit's Actions checks. A workflow definition alone is not a passing run.
 
-## Manual testing before hardware deployment
+## Browser checks (optional development dependencies)
 
-Follow [commissioning.md](../production/commissioning.md), initially with actuator power
-physically disconnected. Observe start rejection before sensors are ready, valid sensing,
-invalid/disconnected sensors, latched faults, explicit reset, output polarity, boot/reset,
-brownout behavior, and independent thermal protection. Verify real temperatures with a
-reference instrument and real product moisture with an appropriate independent method.
+Requires Node 22.17+ and a compatible Linux Chromium runtime (including NSS/NSPR shared
+libraries), or an installed browser via `CHROMIUM_EXECUTABLE`. These dependencies are
+**test-only**; none are served by the dashboard or included in firmware.
 
-None of these software tests establishes food safety, final bean moisture, hardware safety,
-regulatory compliance, or production readiness. Record exact hardware revisions, firmware
-commit, configuration, calibration, test conditions, and failures before making claims.
+Terminal 1:
+
+```sh
+python3 scripts/run_dashboard.py --host 0.0.0.0 --port 8080
+```
+
+Terminal 2:
+
+```sh
+npm ci --prefix tests/browser
+npm test --prefix tests/browser
+```
+
+Run against a **fresh virtual server only**, never a physical device. The test refuses a
+non-desktop profile. It exercises token/read-only gating, recipe/start/pause/resume,
+door/overheat/sensor faults, explicit reset, target/continue/finish/new batch, CSV, disconnected
+control disabling, no external requests and desktop/768/390/320 px layouts. Screenshots go
+under ignored `.cache/screenshots/`; the README image is a deliberately selected labeled
+synthetic rendering, not a hardware result. See [browser test notes](../tests/browser/README.md).
+
+## Commissioning remains mandatory
+
+No physical hardware flashing, measurement, thermal cutoff test, actuator/airflow verification,
+real EEPROM endurance/power-cut test, crop trial, food-safety test or regulatory certification
+is established by this repository. Complete
+[commissioning](../production/commissioning.md) with load power initially isolated. Record
+hardware revision, firmware commit/profile/config, calibration, uncertainty, timing, faults,
+operator/reviewer and raw evidence. All installation checklist boxes intentionally remain open.

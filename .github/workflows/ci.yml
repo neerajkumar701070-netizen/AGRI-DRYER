@@ -21,13 +21,35 @@ jobs:
       - name: Run dependency-free checks
         run: python3 scripts/check.py
 
+  browser:
+    name: Virtual dashboard / desktop and mobile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - name: Install pinned test-only browser dependencies
+        run: npm ci --prefix tests/browser
+      - name: Exercise the synthetic dashboard, never hardware
+        run: |
+          python3 scripts/run_dashboard.py --host 0.0.0.0 --port 8080 > demo-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          npm test --prefix tests/browser
+
   firmware:
     name: ${{ matrix.board }} / ${{ matrix.sensors }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        board: [esp8266, esp32s3]
+        board: [esp8266, esp32s3, esp8266-full, esp32s3-full]
         sensors: [simulated, hardware]
     steps:
       - uses: actions/checkout@v7.0.1
@@ -38,9 +60,12 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - name: Install pinned PlatformIO CLI
         run: python -m pip install -r requirements-dev.txt
-      - name: Select real sensors, with actuators still disabled
-        if: matrix.sensors == 'hardware'
+      - name: Select lightweight real sensors, with actuators still disabled
+        if: matrix.sensors == 'hardware' && !endsWith(matrix.board, '-full')
         run: cp production/local_config.example.h src/agridry/local_config.h
+      - name: Select full hardware adapter, with actuators still disabled
+        if: matrix.sensors == 'hardware' && endsWith(matrix.board, '-full')
+        run: cp production/full_config.example.h src/agridry/full/local_full_config.h
       - name: Compile firmware (never flash hardware)
         run: |
           if pio run -e ${{ matrix.board }} > firmware-build.log 2>&1; then

@@ -168,5 +168,60 @@ class ArduinoExportTests(unittest.TestCase):
             self.assertFalse((destination / "src/agridry/local_config.h").exists())
 
 
+class FullExportTests(unittest.TestCase):
+    def test_full_and_lite_are_self_selecting_without_private_headers(self):
+        for profile in ("full", "lite"):
+            with self.subTest(profile=profile), tempfile.TemporaryDirectory() as directory:
+                destination = Path(directory) / "AgriDry"
+                sketch = export_arduino.export_sketch(destination, profile)
+                config = (destination / "src/agridry/build_profile.h").read_text()
+                self.assertIn(f"#define AGRIDRY_FULL_FEATURES {int(profile == 'full')}", config)
+                self.assertEqual((destination / "src/agridry/full/device.cpp").exists(), profile == "full")
+                self.assertIn("full::application.begin" if profile == "full" else "firmware::begin", sketch.read_text())
+
+    def test_full_recursive_private_config_exclusion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            source = root / "src/agridry/full"
+            source.mkdir(parents=True)
+            (root / "LICENSE").write_text("reserved")
+            for name in ("local_full_config.h", "network_secrets.h", "secrets.h", "device.h"):
+                (source / name).write_text("private" if name != "device.h" else "maintained")
+            output = Path(directory) / "Sketch"
+            with patch.object(export_arduino, "ROOT", root):
+                export_arduino.export_sketch(output)
+            self.assertEqual(sorted(p.name for p in (output / "src/agridry/full").iterdir()), ["device.h"])
+
+
+class DashboardBundleTests(unittest.TestCase):
+    def test_flash_bundle_has_no_external_css_or_script(self):
+        from tools.embed_dashboard import bundle
+        output = bundle()
+        self.assertIn(".session-hero", output)
+        self.assertIn("DOMContentLoaded", output)
+        self.assertNotIn('href="/styles.css"', output)
+        self.assertNotIn('src="/app.js"', output)
+
+    def test_html_format_variants_and_template_drift(self):
+        from tools import embed_dashboard
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            web = root / "web"
+            web.mkdir()
+            (web / "styles.css").write_text("body { color: red; }")
+            (web / "app.js").write_text('window.example = "preserve";')
+            for link in ('<link rel="stylesheet" href="/styles.css">',
+                         '<link href="/styles.css"\n rel="stylesheet" />'):
+                (web / "index.html").write_text(link + '<script defer src="/app.js"></script>')
+                with patch.object(embed_dashboard, "ROOT", root):
+                    result = embed_dashboard.bundle()
+                self.assertIn("body { color: red; }", result)
+                self.assertIn('window.example = "preserve";', result)
+                self.assertNotIn('src="/app.js"', result)
+            (web / "index.html").write_text('<script src="/app.js"></script>')
+            with patch.object(embed_dashboard, "ROOT", root), self.assertRaises(ValueError):
+                embed_dashboard.bundle()
+
+
 if __name__ == "__main__":
     unittest.main()
