@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from common import CORE, ROOT, compile_cpp
+from common import CORE, FULL_CORE, ROOT, compile_cpp
 
 
 def main():
@@ -16,6 +16,13 @@ def main():
         binary = directory / "controller-test"
         compile_cpp(binary, [ROOT / "tests/controller_test.cpp", *CORE])
         subprocess.run([str(binary)], check=True, cwd=ROOT)
+
+        print("\n=== Full-feature session, scale, journal and protocol tests ===", flush=True)
+        full_binary = directory / "full-test"
+        compile_cpp(full_binary, [ROOT / "tests/full_test.cpp", *FULL_CORE],
+                    ["-I", str(ROOT / "src/agridry/full")])
+        subprocess.run([str(full_binary)], check=True, cwd=ROOT)
+        subprocess.run([sys.executable, "tools/embed_dashboard.py", "--check"], check=True, cwd=ROOT)
 
         print("\n=== Reproducible demonstration ===", flush=True)
         demo = directory / "demo"

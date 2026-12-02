@@ -1,3 +1,5 @@
+#include "build_profile.h"
+#if !defined(AGRIDRY_FULL_FEATURES) || !AGRIDRY_FULL_FEATURES
 #include <Arduino.h>
 
 #include "firmware.h"
@@ -175,3 +177,5 @@ void tick() {
 }
 } // namespace firmware
 } // namespace agridry
+
+#endif

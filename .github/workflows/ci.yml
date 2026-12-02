@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: [esp8266, esp32s3]
+        board: [esp8266, esp32s3, esp8266-full, esp32s3-full]
         sensors: [simulated, hardware]
     steps:
       - uses: actions/checkout@v7.0.1
@@ -38,9 +38,12 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - name: Install pinned PlatformIO CLI
         run: python -m pip install -r requirements-dev.txt
-      - name: Select real sensors, with actuators still disabled
-        if: matrix.sensors == 'hardware'
+      - name: Select lightweight real sensors, with actuators still disabled
+        if: matrix.sensors == 'hardware' && !endsWith(matrix.board, '-full')
         run: cp production/local_config.example.h src/agridry/local_config.h
+      - name: Select full hardware adapter, with actuators still disabled
+        if: matrix.sensors == 'hardware' && endsWith(matrix.board, '-full')
+        run: cp production/full_config.example.h src/agridry/full/local_full_config.h
       - name: Compile firmware (never flash hardware)
         run: |
           if pio run -e ${{ matrix.board }} > firmware-build.log 2>&1; then

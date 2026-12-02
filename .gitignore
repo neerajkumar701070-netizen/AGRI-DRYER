@@ -18,6 +18,11 @@ htmlcov/
 
 # Per-device configuration and secrets (never commit live settings)
 src/agridry/local_config.h
+src/agridry/full/local_full_config.h
+src/agridry/full/network_secrets.h
+node_modules/
+/playwright-report/
+/test-results/
 .env
 .env.*
 !.env.example
