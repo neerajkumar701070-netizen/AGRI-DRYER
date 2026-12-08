@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgriDry · Documentation</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        background: #f6f5ef;
+        color: #274333;
+        line-height: 1.65;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1100px;
+        margin: auto;
+        padding: 50px 24px;
+      }
+      a {
+        color: #386f3e;
+        text-underline-offset: 4px;
+      }
+      header {
+        border-bottom: 1px solid #d7dfcb;
+        padding-bottom: 28px;
+      }
+      h1 {
+        font-size: 44px;
+        letter-spacing: -2px;
+        margin: 4px 0;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.5px;
+      }
+      small,
+      .muted {
+        color: #728267;
+      }
+      .kicker {
+        font-size: 11px;
+        letter-spacing: 3px;
+      }
+      .notice {
+        padding: 18px 22px;
+        border: 1px solid #dfc799;
+        background: #fbf2dd;
+        border-radius: 10px;
+        margin: 28px 0;
+        color: #765a25;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      section {
+        background: white;
+        border: 1px solid #dde4d3;
+        border-radius: 14px;
+        padding: 22px 26px;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      code,
+      pre {
+        background: #f0f4e8;
+        border-radius: 6px;
+      }
+      code {
+        padding: 2px 5px;
+      }
+      pre {
+        padding: 18px;
+        overflow: auto;
+      }
+      img {
+        width: 100%;
+        height: auto;
+        margin: 12px 0;
+      }
+      footer {
+        font-size: 12px;
+        color: #7f8e72;
+        margin-top: 28px;
+      }
+      @media (max-width: 700px) {
+        body {
+          padding: 28px 16px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 35px;
+        }
+        section {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="kicker">AGRIDRY · FULL PROFILE · v0.2.0</div>
+      <h1>Care in every cycle.</h1>
+      <p>
+        Operator guidance and engineering references for the ESP8266 / ESP32-S3
+        coffee-dryer research controller.
+      </p>
+      <a href="../README.md">Repository overview</a> ·
+      <a href="manual/README.md">Operator manual</a> ·
+      <a href="../CHANGELOG.md">Changelog</a>
+    </header>
+    <div class="notice">
+      <strong>Prototype, not validated equipment.</strong> Clean builds use
+      synthetic readings and disarmed outputs. Estimated moisture is not
+      measured bean moisture. Independent thermal/power protection, physical
+      emergency isolation and installation-specific commissioning are mandatory.
+    </div>
+    <div class="grid">
+      <section>
+        <small>01 · OPERATE DELIBERATELY</small>
+        <h2>Operator manual</h2>
+        <ul>
+          <li>
+            <a href="manual/quick-start.md">First connection / virtual demo</a>
+          </li>
+          <li>
+            <a href="manual/calibration.md"
+              >Empty tare / reference calibration</a
+            >
+          </li>
+          <li><a href="manual/operation.md">Session workflow / keypad</a></li>
+          <li>
+            <a href="manual/troubleshooting.md">Faults and troubleshooting</a>
+          </li>
+          <li>
+            <a href="SPEC-USER-DOCUMENTATION.md"
+              >Implemented feature specification</a
+            >
+          </li>
+        </ul>
+      </section>
+      <section>
+        <small>02 · ENGINEER WITH EVIDENCE</small>
+        <h2>Wiring and parameters</h2>
+        <ul>
+          <li>
+            <a href="PIN-MAP.md">Full GPIO map</a> ·
+            <a href="PIN-CONFIG.txt">Configuration sheet</a>
+          </li>
+          <li>
+            <a href="PINS-S3-PCF2.md">S3 PCF2 contract</a> ·
+            <a href="WIRING-S3-PCF.txt">S3 logic netlist</a>
+          </li>
+          <li><a href="PARAMETERS.md">Parameters / timing</a></li>
+          <li>
+            <a href="hardware.md">Hardware safety</a> ·
+            <a href="datasheet.md">Component capability notes</a>
+          </li>
+          <li>
+            <a href="../production/commissioning.md"
+              >Open commissioning checklist</a
+            >
+          </li>
+        </ul>
+      </section>
+      <section>
+        <small>03 · UNDERSTAND THE SOFTWARE</small>
+        <h2>Architecture and protocols</h2>
+        <ul>
+          <li>
+            <a href="architecture.md">Full state machine / safety boundaries</a>
+          </li>
+          <li>
+            <a href="configuration.md"
+              >Safe defaults / station and AP settings</a
+            >
+          </li>
+          <li>
+            <a href="serial-protocol.md">HTTP, serial, history and CSV</a>
+          </li>
+          <li><a href="storage.md">Dual-bank storage / compaction</a></li>
+          <li>
+            <a href="lite-profile.md">Separate lightweight DHT22 profile</a>
+          </li>
+          <li>
+            <a href="testing.md">Tests and evidence limits</a> ·
+            <a href="../arduino-ide/README.md">Arduino export</a>
+          </li>
+        </ul>
+      </section>
+      <section>
+        <small>04 · VISUAL REFERENCE</small>
+        <h2>Source-controlled diagrams</h2>
+        <ul>
+          <li>
+            <a href="design-system.svg">System / data and command flow</a>
+          </li>
+          <li>
+            <a href="design-code.svg">Code layers / shared portable core</a>
+          </li>
+          <li>
+            <a href="design-workflow.svg">Batch workflow</a> ·
+            <a href="design-workflow.drawio">Editable diagrams.net source</a>
+          </li>
+          <li><a href="wiring-diagram.svg">S3 logic-only wiring</a></li>
+        </ul>
+        <p class="muted">
+          Diagrams do not specify mains/heater power wiring or represent a
+          completed installation.
+        </p>
+      </section>
+    </div>
+    <h2>Try the synthetic workflow locally</h2>
+    <pre><code>python3 scripts/check.py
+python3 scripts/run_dashboard.py --host 0.0.0.0 --port 8080</code></pre>
+    <p>
+      Open the local dashboard or hosted preview and choose
+      <strong>Enable demo controls</strong>. Desktop-only fault/advance routes
+      cannot affect physical hardware and are absent from firmware.
+    </p>
+    <img
+      src="design-system.svg"
+      alt="AgriDry full system logic flow; sensors and local controls share a portable controller, with independent physical protection required"
+    />
+    <footer>
+      Offline document index: no remote assets, tracking or cloud account.
+      Markdown links open the maintained source documents. Project rights remain
+      reserved; see <a href="../LICENSE">LICENSE</a> and
+      <a href="../THIRD_PARTY_NOTICES.md">third-party notices</a>. Also read
+      <a href="../SECURITY.md">security boundaries</a> and
+      <a href="../compliance/risk-register.md">open risks</a>.
+    </footer>
+  </body>
+</html>

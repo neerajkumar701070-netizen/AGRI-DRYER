@@ -1,37 +1,33 @@
 # AgriDry project vision
 
-AgriDry began as an IoT-based smart solar dryer intended to make agricultural drying easier,
-more sustainable, and more reliable. Traditional open-sun drying can expose produce to
-unpredictable weather, dust, insects, uneven heating, and substantial manual supervision.
+AgriDry explores affordable solar-assisted agricultural drying: better observation of chamber,
+weather and batch conditions, more deliberate local controls and less dependence on fixed
+hours or weather guesses. Benefits such as reduced loss, energy savings or better crop quality
+remain hypotheses until measured against appropriate baselines.
 
-The central research question is:
+## Coffee as the initial research application
 
-> What if a solar dryer could observe drying conditions and adjust its operation to suit
-> the agricultural product, rather than following only fixed hours of drying?
+The original concept proposed freshly harvested, unroasted coffee and a final region near
+10–12% moisture (wet basis), including an approximately 11.5% research goal. The full code's
+55%→11% /40 °C defaults are **numeric demonstration settings**, not a validated coffee recipe.
+Appropriate temperature, final moisture, water activity and safe storage depend on actual
+product/process, measurement method, climate and applicable requirements.
 
-The long-term objective is to combine renewable solar heat, chamber/ambient measurements,
-responsive ventilation, and product-specific calibration to improve process control and
-reduce unnecessary energy use. Reduced losses or improved quality must be demonstrated by
-measurements; they are not verified results of this starter repository.
+The full implementation adds calibrated **mass** tracking to **air** sensing. Its
+constant-solids triangle estimates product moisture from independently measured initial
+moisture and locked starting mass. This is more explicit than inferring moisture from air RH,
+but still cannot certify bean moisture, uniformity, pathogen control or safe storage.
+Spillage, wrong IM, tray contact and drift all invalidate the estimate. Independent product
+sampling/calibrated reference measurements remain mandatory.
 
-## Initial application: freshly harvested coffee
+## Implemented foundation versus future evidence
 
-The initial research focus is unroasted coffee, with a proposed target near **11.5% moisture
-content, wet basis**. The original README discussed a 10–12% target range. A suitable final
-moisture level and safe storage conditions depend on the actual coffee, processing method,
-measurement procedure, storage environment, and applicable requirements. These values are
-research context, not a universal food-safety guarantee.
+Implemented full features include local Wi-Fi/offline dashboard, session workflows, PI/fan
+demands, weighing, TFT/keypad, UTC and recoverable compacted history. The small serial-only
+starter remains as the lite profile. See [specification](SPEC-USER-DOCUMENTATION.md).
 
-The current firmware measures (or simulates) **air** temperature/RH only. It cannot establish
-bean moisture, storage stability, product quality, or automatic drying completion. Add and
-validate an independent product-moisture measurement method before implementing a stopping
-criterion. Do not convert air RH directly into a claimed bean-moisture percentage.
-
-## Implemented foundation versus intended IoT system
-
-The starter provides a local sensor/control foundation for ESP8266 and ESP32-S3, with serial
-telemetry for development. Internet connectivity, remote visualization, secure cloud storage,
-predictive algorithms, and multi-crop profiles remain planned work, described in the
-[roadmap](../future/README.md). The long-term vision is an affordable and accessible tool for
-farmers, developed through calibration, field trials, and careful safety engineering rather
-than assumed performance claims.
+Cloud telemetry, OTA, secure remote provisioning, multi-crop recipes, crop-validated drying
+models and real deployment evidence remain future work. Accessibility/local-language training,
+maintenance, physical safety and measured uncertainty are as important as adding software.
+The goal is useful instrumentation for farmers, not automated performance or production claims.
+See [roadmap](../future/README.md) and [commissioning](../production/commissioning.md).

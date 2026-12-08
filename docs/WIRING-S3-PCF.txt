@@ -1,0 +1,52 @@
+AGRIDRY FULL — ESP32-S3 LOW-VOLTAGE LOGIC NETLIST
+================================================
+NOT a mains/heater power schematic. No conductor/fuse/heater rating is prescribed.
+Review PIN-MAP.md + PINS-S3-PCF2.md + production/commissioning.md. Loads disconnected.
+
+ESP32-S3 3.3V-safe I2C net (100 kHz):
+  GPIO8  -> SDA of PCF1, PCF2, SHT30/31, DS3231, AT24C32
+  GPIO9  -> SCL of those same devices
+  common logic ground -> all reviewed logic modules
+  pull-ups -> 3.3V ONLY, correct combined bus resistance
+  verify supply/level compatibility; never expose ESP pins to 5V
+
+Address contract (7 bit):
+  PCF1 keypad 0x20, PCF2 I/O 0x21, SHT 0x44, DS3231 0x68, AT24C32 0x57
+  Verify actual module straps and part capacities, not just ACK.
+
+Keypad 4x4:
+  PCF1 P0/P1/P2/P3 -> rows 1/2/3/4
+  PCF1 P4/P5/P6/P7 -> columns 1/2/3/4
+  Keys: [1 2 3 A] [4 5 6 B] [7 8 9 C] [* 0 # D]
+
+PCF2 (must not share PCF1 address):
+  P0 -> reviewed active-HIGH heater R_EN/L_EN gate stage (NOT bare power load)
+  P1 -> reviewed active-HIGH L298N exhaust-enable stage
+  P2 -> reviewed active-LOW buzzer driver
+  P3 <- door contact: low ONLY when closed; open/broken wire high
+  P4 <- airflow proof: low ONLY when proven; open/broken wire high
+  P5/P6/P7 -> unused, released high
+  Inactive latch=0xFC. Power-on PCF ports default HIGH: external safe gating required.
+
+Direct MCU signals:
+  GPIO5  -> reviewed BTS7960 RPWM input, external fail-low bias/gate
+  BTS7960 LPWM -> reviewed inactive low level; both enables gated via PCF2 P0
+  GPIO16 <- HX711 DOUT (3.3V safe)
+  GPIO15 -> HX711 SCK
+  GPIO4  <-> inside backup DHT11 data, appropriate 3.3V pull-up
+  GPIO6  <-> outside DHT11 data, appropriate 3.3V pull-up
+  GPIO11 -> TFT MOSI/SDI
+  GPIO12 -> TFT SCK
+  GPIO10 -> TFT DC
+  GPIO13 -> TFT CS
+  GPIO14 -> TFT RESET
+  TFT MISO/SDO -> NOT CONNECTED. No touch/SD support.
+  TFT backlight -> reviewed regulated/current-limited supply, NOT GPIO
+
+Fan 2 -> separately protected permanent circulation supply (unmonitored by firmware)
+Fan 1 -> reviewed L298N power stage, fixed reviewed direction, enable from PCF2 P1
+Heater -> reviewed BTS7960 power stage WITH independent thermal/door/emergency isolation
+Never connect heater/motor load power to ESP/PCF or rely on software for emergency cutoff.
+
+Default FULL_OUTPUTS=0 and FULL_HEATER=0. Buzzer/display may work while those stay zero.
+The ESP8266 full map is DIFFERENT: see PIN-MAP.md; do not transfer this netlist to NodeMCU.

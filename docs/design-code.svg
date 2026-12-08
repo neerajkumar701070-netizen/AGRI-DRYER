@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">AgriDry · code architecture</title><desc id="desc">One portable control core. Arduino and the desktop demonstration use the same session, scale and journal sources.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#70876a"/></marker></defs>
+<rect width="1200" height="760" fill="#f7f7ef"/>
+<g font-family="Arial, sans-serif" fill="#244535"><text x="60" y="58" font-size="28" font-weight="700">AgriDry · code architecture</text>
+<text x="60" y="88" font-size="14" fill="#687d60">One portable control core. Arduino and the desktop demonstration use the same session, scale and journal sources.</text>
+<rect x="60" y="145" width="255" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="175" font-size="17" font-weight="700">main.cpp / exported .ino</text>
+<text x="78" y="201" font-size="13" fill="#65795c">Arduino.h entry declarations</text>
+<text x="78" y="222" font-size="13" fill="#65795c">Shared full/lite build selection</text>
+<rect x="405" y="145" width="305" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="423" y="175" font-size="17" font-weight="700">device.cpp · Application</text>
+<text x="423" y="201" font-size="13" fill="#65795c">Safety checks / shared dispatch</text>
+<text x="423" y="222" font-size="13" fill="#65795c">Transitions / alarm / storage cadence</text>
+<rect x="800" y="145" width="340" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="818" y="175" font-size="17" font-weight="700">Arduino I/O adapters</text>
+<text x="818" y="201" font-size="13" fill="#65795c">hardware.cpp · sensors / PCF / TFT</text>
+<text x="818" y="222" font-size="13" fill="#65795c">network.cpp · token / station / AP</text>
+<path d="M315 195H405" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M710 195H800" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="60" y="350" width="255" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="380" font-size="17" font-weight="700">session.*</text>
+<text x="78" y="406" font-size="13" fill="#65795c">States / PI / safety</text>
+<text x="78" y="427" font-size="13" fill="#65795c">Mass model / OLS ETA</text>
+<rect x="335" y="350" width="255" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="353" y="380" font-size="17" font-weight="700">scale.*</text>
+<text x="353" y="406" font-size="13" fill="#65795c">Raw filter / stability</text>
+<text x="353" y="427" font-size="13" fill="#65795c">Tare / reference slope</text>
+<rect x="610" y="350" width="255" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="628" y="380" font-size="17" font-weight="700">journal.*</text>
+<text x="628" y="406" font-size="13" fill="#65795c">CRC / bank commits</text>
+<text x="628" y="427" font-size="13" fill="#65795c">Recovery / compaction</text>
+<rect x="885" y="350" width="255" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="903" y="380" font-size="17" font-weight="700">commands.* / status.*</text>
+<text x="903" y="406" font-size="13" fill="#65795c">State/range validation</text>
+<text x="903" y="427" font-size="13" fill="#65795c">Bounded JSON / CSV</text>
+<path d="M555 255V305H190V350" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="350" y="293" font-size="12" fill="#677b5e">portable C++11 · no GPIO or network calls</text>
+<path d="M555 305H462V350" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M555 305H737V350" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M555 305H1012V350" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="60" y="550" width="455" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="580" font-size="17" font-weight="700">Desktop test / demonstration</text>
+<text x="78" y="606" font-size="13" fill="#65795c">full_simulator.cpp + run_dashboard.py</text>
+<text x="78" y="627" font-size="13" fill="#65795c">Synthetic I/O only; no physical output permission</text>
+<rect x="610" y="550" width="530" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="628" y="580" font-size="17" font-weight="700">Maintained web/ assets</text>
+<text x="628" y="606" font-size="13" fill="#65795c">index.html + styles.css + app.js → embed_dashboard.py</text>
+<text x="628" y="627" font-size="13" fill="#65795c">Flash dashboard.h · no CDN, analytics or runtime framework</text>
+<path d="M285 550V485H190V460" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="296" y="508" font-size="12" fill="#677b5e">same core</text>
+<path d="M960 550V485H1155V195H1140" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="995" y="507" font-size="12" fill="#677b5e">served by adapter</text>
+<text x="60" y="715" font-size="13" fill="#7f6d50">Host tests, browser checks and ESP cross-builds are distinct from physical commissioning. Full and lite maps/protocols differ.</text>
+</g></svg>

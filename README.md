@@ -1,139 +1,159 @@
-# AGRI-DRYER · AgriDry
+# AgriDry · AGRI-DRYER
 
-**A smart solar-dryer prototype for agricultural research, built for ESP8266 and ESP32-S3.**
+### Solar-assisted coffee drying. Local instruments. Deliberate control.
 
-AgriDry combines solar drying, chamber/ambient sensing, and responsive ventilation to explore
-more reliable agricultural drying. The initial research application is freshly harvested,
-unroasted coffee; the longer-term goal is an affordable, configurable platform for farmers.
+[![Firmware and offline checks](https://github.com/neerajkumar701070-netizen/AGRI-DRYER/actions/workflows/ci.yml/badge.svg)](https://github.com/neerajkumar701070-netizen/AGRI-DRYER/actions/workflows/ci.yml)
 
-> **Prototype, not a production or food-safety controller.** This repository now contains a
-> working firmware **starter**, not field-validated drying equipment. It boots with simulated
-> sensors and **physical outputs disabled**. Do not connect a powered heater or motor until
-> you have reviewed the [hardware guidance](docs/hardware.md) and
-> [commissioning checklist](production/commissioning.md).
+A modular **ESP8266 / ESP32-S3** research controller with calibrated weighing, a complete
+batch workflow, an offline-asset web dashboard, TFT/keypad operation and recoverable logs.
+No cloud account, CDN, API key or JavaScript framework is required to operate the dashboard.
 
-## What is implemented
+> **Research prototype — not validated drying equipment.** Clean builds use synthetic sensors
+> and keep **heater/fan outputs OFF**. Hardware support is implemented, but has not been
+> commissioned on your dryer. Use independent thermal protection and physical emergency
+> isolation. All moisture values and completion targets are **mass-balance estimates**, not
+> measured bean moisture, crop-quality results or food-safety certification.
 
-- Shared Arduino firmware for **ESP8266 NodeMCU** and **ESP32-S3 DevKitC-1**.
-- Simulated-sensor mode, plus a real-sensor adapter for **two DHT22s**.
-- Temperature hysteresis and humidity-aware ventilation using an approximate inside/outside
-  absolute-humidity difference, rather than comparing relative humidity alone.
-- Explicit `idle`, `running`, and latched `fault` states; invalid/stale readings,
-  over-temperature, and run-time limits inhibit heat and request cooling.
-- Optional auxiliary-heater logic, **disabled by default**, with a fan/heat interlock.
-- Serial commands, bounded JSONL telemetry, a reproducible desktop demo, a CSV exporter,
-  an Arduino IDE exporter, and automated tests/firmware-build CI.
+## Try the full dashboard — no hardware
 
-### What is not implemented
-
-No Wi-Fi service, cloud dashboard, MQTT, OTA, calibrated crop-moisture measurement, predictive
-model, or automatic drying-completion detector is included. Serial telemetry is the current
-monitoring interface. The example thresholds are **not a validated coffee drying recipe**.
-
-The original research objective of approximately **11.5% bean moisture (wet basis)** remains
-a calibration goal, not a measured firmware value. Air humidity cannot establish bean moisture
-or safe storage by itself. A session time limit produces a **fault**, never a claim that the
-crop is dry. See the [project vision](docs/project-vision.md) and [roadmap](future/README.md).
-
-## Try it without hardware
-
-Requirements: Python **3.9+** and a C++11 compiler (`g++`, or set `CXX=clang++`). No Python
-packages or sensor libraries are needed for this desktop path.
+Requires **Python 3.9+** and a **C++11 compiler** (`g++`, or set `CXX`). No Python packages:
 
 ```sh
 python3 scripts/check.py
-python3 scripts/run_demo.py
-python3 tools/validate_telemetry.py demo/sample-telemetry.jsonl
-mkdir -p demo/out
-python3 tools/telemetry_to_csv.py demo/sample-telemetry.jsonl demo/out/session.csv
+python3 scripts/run_dashboard.py --host 0.0.0.0 --port 8080
 ```
 
-The demo executes the same control/telemetry code as the firmware. It demonstrates hysteresis,
-an over-temperature fault, an explicit reset, and a stale-sensor fault. All demonstration data
-is synthetic. The CSV tool refuses to overwrite an existing file.
+Open `http://localhost:8080` **on the computer running that command**, or the provided Live
+Preview when using a hosted workspace. Select **Enable demo controls**, then **Start drying**.
+Try opening the door, injecting a fault, restoring readings, resetting and explicitly resuming.
+**Advance 10 minutes** runs the real portable controller in accelerated virtual time.
 
-## Build and upload firmware
+The desktop-only demo token endpoint controls **synthetic data only**; it is deliberately
+absent from device firmware. Do not expose either server to the public internet.
 
-Install the [PlatformIO IDE extension](https://platformio.org/platformio-ide), or use its CLI:
+![AgriDry dashboard rendered in a browser with synthetic readings; outputs disarmed](media/dashboard-overview.png)
+
+*Browser-rendered demonstration, not a photo of installed equipment or a measured drying run.*
+
+## Included functionality
+
+| Area | Full profile (`*-full`) |
+| --- | --- |
+| Batch workflow | Setup → start with locked mass → pause/resume → continuously confirmed model target → continue lower / finish → new batch |
+| Weighing | HX711, empty tare, known-mass calibration, signed calibration factor, trimmed filtering, stability/disconnect/overload checks |
+| Moisture model | Constant dry-matter triangle, estimated wet-basis moisture and mass-loss progress; initial moisture must be independently measured |
+| ETA | Fixed-memory rolling least-squares mass-loss regression; initial heuristic is labeled, plateau/no meaningful loss returns no forecast |
+| Air instruments | SHT30/SHT31 chamber primary; DHT11 chamber backup; separate outdoor DHT11; humidity-aware ventilation |
+| Actuators | PI/PWM BTS7960 heater demand; L298N exhaust-fan command; second circulation fan externally powered and unmonitored |
+| Interlocks | Door opening pauses; stale/invalid sensing, overload/load changes, I/O loss, over-temperature and run-time faults; physical heat additionally requires airflow proof and no-rise monitoring |
+| Local operation | ILI9341 TFT, PCF8574 4×4 keypad, shared actions for keypad/serial/web, timed buzzer alarm |
+| Time & storage | DS3231 + optional NTP/manual UTC; CRC-protected calibration; AT24C32 dual-bank session/history with interval-doubling compaction and RAM fallback |
+| Dashboard | Responsive offline assets, live status, mass/temperature history, recipe and calibration forms, CSV export, per-boot token-protected POST controls |
+| Connectivity | Wi-Fi station reconnect plus randomly passworded fallback AP; no committed credentials |
+| Tooling | Full/lite Arduino exports, reproducible lightweight demo, automated core/protocol/export checks, eight actual firmware build profiles in CI |
+
+**Not included:** direct bean-moisture sensing, a validated coffee recipe, fan-speed or heater-current
+measurement, cloud/MQTT, OTA, TLS on the ESP HTTP server, automatic mains-power isolation,
+or field/electrical/food-process certification. SHT/DHT redundancy is not an independent safety limiter.
+
+## Firmware: choose the exact board and profile
 
 ```sh
 python3 -m venv .venv
-# Linux/macOS; on Windows use .venv\Scripts\activate instead.
+# Linux/macOS; Windows: .venv\Scripts\activate
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 
-pio run -e esp8266
-pio run -e esp32s3
-# Choose the environment matching your actual board, then upload via USB:
-pio run -e esp8266 -t upload
-# Or: pio run -e esp32s3 -t upload
+pio run -e esp8266-full
+pio run -e esp32s3-full
+```
+
+`pio run` builds both full environments by default. **Build is not upload.** After checking
+the exact board and disconnecting load power, upload only the matching environment:
+
+```sh
+pio run -e esp8266-full -t upload
+# OR: pio run -e esp32s3-full -t upload
 pio device monitor -b 115200
 ```
 
-Both default environments use **simulated readings**, leave actuator GPIOs unconfigured, and
-wait for an explicit `start`. Wait at least 2.5 seconds for the first sample. Send commands with
-an LF/newline terminator:
+The simulated firmware starts with a synthetic calibrated 1,000 g load; allow roughly six
+seconds for fresh instruments and stability. It waits for an explicit start. Read the boot
+console for the **private AP name/password and per-boot control token**. Join that AP and open
+the printed address. Tokens and AP passwords change after reboot. Optional station credentials
+go in the ignored header described in [configuration](docs/configuration.md), never in Git.
 
-```text
-status
-start
-stop
-reset
-help
-```
+### Hardware commissioning is a separate step
 
-A reset only succeeds with fresh, valid, sufficiently cool readings and never restarts a
-session. `stop` does not clear a fault or cancel its cooling request. To use real sensors,
-follow [configuration](docs/configuration.md); do not enable outputs by simply flashing the
-default build. For Arduino IDE use the [sketch-export instructions](arduino-ide/README.md).
+1. Read [pin map](docs/PIN-MAP.md), [hardware](docs/hardware.md) and
+   [commissioning checklist](production/commissioning.md). **Full and lite wiring differ.**
+2. With actuator power disconnected, copy
+   [full_config.example.h](production/full_config.example.h) to
+   `src/agridry/full/local_full_config.h`; review every GPIO and PCF address first.
+3. Leave both `AGRIDRY_FULL_OUTPUTS` and `AGRIDRY_FULL_HEATER` at **0**. Confirm actual
+   sensing, display/keypad, door/airflow inputs, clock and storage before any driver test.
+4. Tare the **empty** cabinet, calibrate with a known mass, then load a batch. Nothing in
+   a browser can change the compile-time physical-output permissions.
 
-## Repository layout
+**ESP32-S3 is recommended for new hardware** because it has more GPIO headroom. The NodeMCU
+full map deliberately uses boot-strapping GPIO0/2/15 and RX/GPIO3; it requires explicit review
+and acknowledgment, and has TX-only serial while the outdoor DHT occupies RX. The carrier's external USB-UART TX
+must also be physically isolated/tri-stated for DHT use; TX-only firmware alone is insufficient. Do not reuse
+the simpler DHT22 starter wiring for this build.
 
-The visible folders/files from the reference screenshot are included. The project remains
-**AGRI-DRYER**, not the unrelated smart-dehumidifier name in its commit descriptions.
+### Lightweight profile retained
 
-```text
-arduino-ide/        Arduino IDE export and board setup
-compliance/         Prototype limitations, dependency notices, risk register
-demo/               Desktop simulation and synthetic sample telemetry
-docs/               Architecture, hardware, configuration, protocol, testing
-future/             Planned work, clearly separated from implemented features
-media/              Conceptual system diagram
-production/         Disarmed hardware configuration and commissioning checklist
-scripts/            Offline checks and demo runner
-src/                Shared controller, sensor adapter, telemetry, firmware entry point
-tools/              JSONL validation, CSV conversion, Arduino export
-variants/esp32-s3/  ESP32-S3 board-specific notes
-.github/workflows/  Offline tests and real ESP firmware compilation
-tests/              Controller, host-adapter, compile-guard, utility and layout tests
-.gitignore
-ADVANCED-IDEAS.txt
-CHANGELOG.md
-LICENSE
-README.md
-platformio.ini
-requirements-dev.txt
-```
+`pio run -e esp8266` / `pio run -e esp32s3` build the original two-DHT22, serial-only
+hysteresis controller. Its `idle/running/fault` protocol, configuration and deterministic
+JSONL/CSV tools remain supported, but it has **no** weighing, Wi-Fi, TFT or batch-target model.
+See [lite profile](docs/lite-profile.md). Arduino IDE users can
+[export either profile](arduino-ide/README.md).
 
 ## Documentation
 
-- [System architecture and safety states](docs/architecture.md)
-- [Hardware and example GPIO mapping](docs/hardware.md)
-- [Configuration and safe defaults](docs/configuration.md)
-- [Serial commands and telemetry fields](docs/serial-protocol.md)
-- [Test commands and their limitations](docs/testing.md)
-- [Production-readiness checklist](production/README.md)
-- [Compliance and licensing](compliance/README.md)
-- [Advanced research ideas](ADVANCED-IDEAS.txt) · [Changelog](CHANGELOG.md)
+| Start here | Engineering reference |
+| --- | --- |
+| [Operator manual](docs/manual/README.md) | [Architecture & safety states](docs/architecture.md) |
+| [Quick start](docs/manual/quick-start.md) | [Parameters & timing](docs/PARAMETERS.md) |
+| [Calibration](docs/manual/calibration.md) | [GPIO pin map](docs/PIN-MAP.md) · [S3 PCF2 details](docs/PINS-S3-PCF2.md) |
+| [Session operation](docs/manual/operation.md) | [S3 logic netlist](docs/WIRING-S3-PCF.txt) · [Pin configuration](docs/PIN-CONFIG.txt) |
+| [Troubleshooting](docs/manual/troubleshooting.md) | [API, serial & CSV](docs/serial-protocol.md) · [Storage format](docs/storage.md) |
+| [Feature specification](docs/SPEC-USER-DOCUMENTATION.md) | [Testing & limits](docs/testing.md) · [Hardware/BOM notes](docs/datasheet.md) |
+| [Offline documentation index](docs/index.html) | [System](docs/design-system.svg) · [Code](docs/design-code.svg) · [Workflow](docs/design-workflow.svg) · [Logic wiring](docs/wiring-diagram.svg) |
 
-## License and safety
+## Repository map
 
-No open-source license has been chosen by the owner; [LICENSE](LICENSE) reserves rights until
-one is selected. Third-party libraries keep their own licenses. No regulatory, electrical,
-food-processing, or crop-quality certification is claimed.
+```text
+src/agridry/full/   Portable session/scale/journal + Arduino hardware/network adapters
+src/agridry/        Shared lightweight controller and profile selection
+web/               Maintained HTML/CSS/JS; bundled into flash by tools/embed_dashboard.py
+docs/              Manual, parameters, pin maps, diagrams and protocol references
+production/        Disarmed configuration templates and commissioning gates
+arduino-ide/       Export instructions; generated sketches are ignored
+demo/              Full-core virtual bridge + reproducible lightweight telemetry
+scripts/           Dashboard server, offline checks and native build helpers
+tools/             Dashboard bundler, Arduino exporter, lightweight JSONL/CSV utilities
+tests/             C++ core tests, Python integrations/guards, optional browser tests
+variants/esp32-s3/ Board-specific notes
+compliance/        Open risk register and dependency/license review
+media/             Labeled dashboard screenshot and conceptual illustration
+future/            Research and deployment work not claimed as implemented
+.github/           Firmware/offline/browser CI and review templates
+```
 
-Never switch a motor or heater directly from a GPIO. Use an appropriately engineered driver,
-independent thermal cutoff, and safe power system. Software, a DHT22, or a relay alone is not a
-safety system. Validate actual crop moisture and product quality independently.
+After editing the dashboard, run `python3 tools/embed_dashboard.py`. Check it and all native
+regressions with `python3 scripts/check.py`. Browser tests are optional; see
+[testing](docs/testing.md). CI compiles **both boards × full/lite × simulation/disarmed hardware**;
+it never flashes hardware. Passing software tests do not establish hardware safety.
 
-*AgriDry — turning sunlight into smarter agricultural solutions.*
+## Reference, rights and responsible use
+
+The supplied [smart-dehumidifier reference](https://github.com/PAVAN-NIKHIL-993/SIH_2026_022/tree/5af194799d7dc97796b2da928e5fc46a8cdcb6bf/smart-dehumidifier)
+informed organization and feature coverage. Its incense-drying recipes, power ratings and
+pin assumptions are **not** coffee-process guidance. Attribution and the reference MIT notice
+are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No credentials from the
+user-provided sketch are included; rotate any credentials previously shared publicly.
+
+The owner has not chosen an open-source license; [LICENSE](LICENSE) reserves rights.
+Third-party dependencies retain their licenses. See [compliance](compliance/README.md),
+[security boundaries](SECURITY.md), [contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md).

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">AgriDry · batch workflow</title><desc id="desc">Target reached is a mass-balance estimate. Finished is an operator action, never a food-safety certificate.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#70876a"/></marker></defs>
+<rect width="1200" height="760" fill="#f7f7ef"/>
+<g font-family="Arial, sans-serif" fill="#244535"><text x="60" y="58" font-size="28" font-weight="700">AgriDry · batch workflow</text>
+<text x="60" y="88" font-size="14" fill="#687d60">Target reached is a mass-balance estimate. Finished is an operator action, never a food-safety certificate.</text>
+<rect x="60" y="160" width="270" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="78" y="190" font-size="17" font-weight="700">SETUP</text>
+<text x="78" y="216" font-size="13" fill="#65795c">Recipe / empty tare / calibration</text>
+<text x="78" y="237" font-size="13" fill="#65795c">Fresh stable load + interlocks</text>
+<rect x="455" y="160" width="285" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="473" y="190" font-size="17" font-weight="700">DRYING</text>
+<text x="473" y="216" font-size="13" fill="#65795c">Locked W0; PI/fan requests</text>
+<text x="473" y="237" font-size="13" fill="#65795c">Mass model + forecast</text>
+<rect x="865" y="160" width="275" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="883" y="190" font-size="17" font-weight="700">TARGET REACHED</text>
+<text x="883" y="216" font-size="13" fill="#65795c">60 s continuous stable target</text>
+<text x="883" y="237" font-size="13" fill="#65795c">Heat off; verify actual product</text>
+<rect x="60" y="385" width="270" height="110" rx="14" fill="#fae9de" stroke="#cba28a"/>
+<text x="78" y="415" font-size="17" font-weight="700">FAULT · latched</text>
+<text x="78" y="441" font-size="13" fill="#65795c">Heat off; resolve cause</text>
+<text x="78" y="462" font-size="13" fill="#65795c">Fresh / cool / valid before reset</text>
+<rect x="455" y="385" width="285" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="473" y="415" font-size="17" font-weight="700">PAUSED</text>
+<text x="473" y="441" font-size="13" fill="#65795c">Operator / door / reset / reboot</text>
+<text x="473" y="462" font-size="13" fill="#65795c">Heat off; explicit resume only</text>
+<rect x="865" y="385" width="275" height="110" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="883" y="415" font-size="17" font-weight="700">FINISHED</text>
+<text x="883" y="441" font-size="13" fill="#65795c">Export CSV before new batch</text>
+<text x="883" y="462" font-size="13" fill="#65795c">Early finish does not force 100%</text>
+<path d="M330 210H455" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="370" y="198" font-size="12" fill="#677b5e">start</text>
+<path d="M740 210H865" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="769" y="198" font-size="12" fill="#677b5e">confirmed</text>
+<path d="M597 270V385" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="610" y="330" font-size="12" fill="#677b5e">pause / door</text>
+<path d="M695 385V270" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="704" y="340" font-size="12" fill="#677b5e">resume</text>
+<path d="M455 235H380V440H330" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="345" y="330" font-size="12" fill="#677b5e">fault</text>
+<path d="M330 440H455" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="357" y="428" font-size="12" fill="#677b5e">safe reset</text>
+<path d="M1002 270V385" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1015" y="335" font-size="12" fill="#677b5e">finish</text>
+<path d="M740 440H865" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="775" y="428" font-size="12" fill="#677b5e">finish</text>
+<path d="M1002 160V120H597V160" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="720" y="111" font-size="12" fill="#677b5e">continue to lower FM</text>
+<path d="M1002 495V585H195V270" fill="none" stroke="#70876a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="400" y="575" font-size="12" fill="#677b5e">new batch · clears retained history</text>
+<rect x="455" y="630" width="685" height="80" rx="14" fill="#fff" stroke="#b7c9ac"/>
+<text x="473" y="660" font-size="17" font-weight="700">Power restoration</text>
+<text x="473" y="686" font-size="13" fill="#65795c">Interrupted batches recover PAUSED and wait for fresh live readings; never automatic heat.</text>
+<text x="60" y="740" font-size="13" fill="#7f6d50">Faults can also occur outside drying; this diagram simplifies crossing paths.</text>
+</g></svg>

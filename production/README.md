@@ -1,17 +1,20 @@
-# Production preparation — NOT production ready
+# Production preparation — NOT deployment approval
 
-This directory contains preparation material, **not deployment approval**. The firmware is a
-starter and has not been validated on the user's actual dryer, crop, or power electronics.
+Full hardware adapters and workflows are implemented, but the actual dryer, power electronics
+and crop process are **not commissioned** by this repository. All physical validation gates
+remain open. Never operate prototype heating unattended.
 
-- [local_config.example.h](local_config.example.h) enables real sensors and explicitly keeps
-  fan/heater actuation disabled. Copy it only after reviewing [hardware](../docs/hardware.md).
-- [commissioning.md](commissioning.md) lists staged bench/installation checks. All checkboxes
-  are intentionally open; do not tick them based only on passing software tests.
-- [Risk register](../compliance/risk-register.md) tracks failures that firmware alone cannot solve.
+- [full_config.example.h](full_config.example.h): physical full instrument adapter, fan/heater
+  permissions **OFF**. Review the [full pin map](../docs/PIN-MAP.md) before copying.
+- [network_secrets.example.h](network_secrets.example.h): empty station credential template;
+  private live header stays ignored and is never exported.
+- [local_config.example.h](local_config.example.h): **lite** two-DHT22 physical adapter only;
+  not interchangeable with full settings/wiring.
+- [commissioning.md](commissioning.md): staged engineering, instrumentation, recovery,
+  network, driver-signal and crop-validation checklist; boxes remain intentionally open.
+- [Risk register](../compliance/risk-register.md): failures software cannot reliably solve.
 
-Required gates include a qualified hardware review, independent thermal protection, real
-sensor calibration, correct driver/boot behavior, airflow supervision strategy, crop-specific
-moisture/process validation, electrical/food-contact/regulatory review, and maintenance plans.
-
-No firmware build, demo, CI result, README, or folder named “production” certifies a safe
-installation. Never operate a prototype heater or food process unattended.
+A green cross-build proves compilation, not GPIO levels, control-loop timing, thermal safety,
+real EEPROM endurance, product moisture or food quality. Qualified independent thermal/power
+protection, hardware and process review, measurement evidence and an explicit installation
+release decision are mandatory before any deployment claim.

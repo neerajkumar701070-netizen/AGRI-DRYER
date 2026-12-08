@@ -7,6 +7,9 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = [ROOT / "src/agridry/controller.cpp", ROOT / "src/agridry/telemetry.cpp"]
+FULL_CORE = [ROOT / "src/agridry/full" / name for name in
+             ("session.cpp", "scale.cpp", "journal.cpp", "commands.cpp", "status.cpp")]
+FULL_CORE.append(ROOT / "src/agridry/controller.cpp")
 
 
 def compile_cpp(output, sources, extra_flags=()):
